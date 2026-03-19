@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Football Manager Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#080c08;--surface:#0f140f;--card:#141a14;--card2:#1a221a;--border:#1e2d1e;--border2:#253525;--accent:#22c55e;--accent2:#16a34a;--adim:rgba(34,197,94,.1);--gold:#f59e0b;--gdim:rgba(245,158,11,.1);--red:#ef4444;--rdim:rgba(239,68,68,.1);--blue:#3b82f6;--bdim:rgba(59,130,246,.1);--text:#e8f5e8;--text2:#a0b4a0;--muted:#5a6e5a;--ft:'Inter',sans-serif;--fs:'Syne',sans-serif;--sbw:240px;--tbh:52px;--r:10px;--rl:16px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--ft);overflow:hidden;height:100vh;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s;}
+#splash.fade{opacity:0;pointer-events:none;}
+.sp-ball{font-size:5rem;display:block;margin-bottom:1rem;animation:spb 1s ease infinite alternate;}
+@keyframes spb{from{transform:translateY(0);}to{transform:translateY(-14px);}}
+.sp-title{font-family:var(--fs);font-size:2rem;font-weight:800;text-align:center;margin-bottom:.3rem;}
+.sp-title span{color:var(--accent);}
+.sp-sub{font-size:.85rem;color:var(--muted);text-align:center;margin-bottom:2rem;}
+.sp-bar-wrap{width:240px;height:3px;background:var(--border);border-radius:999px;overflow:hidden;margin:0 auto 1rem;}
+.sp-bar{height:100%;background:var(--accent);border-radius:999px;width:0;animation:spl 1.8s ease forwards;}
+@keyframes spl{to{width:100%;}}
+.sp-txt{font-size:.78rem;color:var(--muted);text-align:center;}
+
+/* APP */
+#app{display:flex;height:100vh;}
+#app.hidden{display:none;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sbw);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;transition:transform .3s;z-index:100;}
+#sidebar::-webkit-scrollbar{width:3px;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.sb-logo{display:flex;align-items:center;gap:.7rem;padding:1.1rem 1.2rem;border-bottom:1px solid var(--border);font-size:1.6rem;}
+.sb-logo-txt{font-family:var(--fs);font-size:.95rem;font-weight:800;}
+.sb-logo-txt span{color:var(--accent);}
+.sb-season{font-size:.62rem;color:var(--muted);}
+.sb-club{display:flex;align-items:center;gap:.7rem;padding:.9rem 1.2rem;border-bottom:1px solid var(--border);background:var(--card);}
+.sb-cl-lw{position:relative;width:36px;height:36px;flex-shrink:0;}
+.sb-cl-logo{width:36px;height:36px;object-fit:contain;border-radius:6px;}
+.sb-cl-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:var(--card2);border-radius:6px;}
+.sb-cl-name{font-family:var(--fs);font-size:.8rem;font-weight:800;}
+.sb-cl-lg{font-size:.65rem;color:var(--muted);}
+.sb-qs{display:flex;justify-content:space-around;padding:.8rem 1rem;border-bottom:1px solid var(--border);}
+.sq-i{text-align:center;}
+.sq-v{font-family:var(--fs);font-size:.9rem;font-weight:800;color:var(--accent);display:block;}
+.sq-l{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.sb-nav{flex:1;padding:.8rem;}
+.sb-ns{font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700;padding:.8rem .4rem .4rem;}
+.nv{display:flex;align-items:center;gap:.55rem;width:100%;padding:.6rem .8rem;border-radius:var(--r);border:none;background:transparent;color:var(--text2);font-family:var(--ft);font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s;text-align:left;}
+.nv:hover{background:var(--card2);color:var(--text);}
+.nv.active{background:var(--adim);color:var(--accent);font-weight:600;}
+.ni{font-size:1rem;}
+.sb-ft{padding:1rem 1.2rem;font-size:.62rem;color:var(--muted);border-top:1px solid var(--border);}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#topbar{height:var(--tbh);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;flex-shrink:0;}
+.tb-l{display:flex;align-items:center;gap:.8rem;}
+.tb-burger{background:none;border:none;color:var(--text2);font-size:1.2rem;cursor:pointer;padding:.3rem;border-radius:6px;transition:all .2s;display:none;}
+.tb-burger:hover{background:var(--card2);color:var(--text);}
+.tb-pt{font-family:var(--fs);font-size:.95rem;font-weight:800;}
+.tb-r{display:flex;align-items:center;gap:1.5rem;}
+.tb-s{text-align:right;}
+.tb-s span:first-child{font-family:var(--fs);font-size:.9rem;font-weight:800;color:var(--accent);display:block;}
+.tb-sl{font-size:.6rem;color:var(--muted);text-transform:uppercase;}
+
+/* PAGES */
+#pages{flex:1;overflow-y:auto;}
+#pages::-webkit-scrollbar{width:4px;}
+#pages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.page{display:none;padding:1.5rem;animation:pin .3s ease;}
+.page.active{display:block;}
+@keyframes pin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.ph{margin-bottom:1.5rem;}
+.ph h2{font-family:var(--fs);font-size:1.3rem;font-weight:800;margin-bottom:.25rem;}
+.ph p{font-size:.82rem;color:var(--muted);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.2rem;border-radius:var(--r);font-family:var(--fs);font-weight:700;font-size:.78rem;border:none;cursor:pointer;transition:all .2s;}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important;}
+.btn-a{background:var(--accent);color:#000;}
+.btn-a:hover{background:var(--accent2);color:#fff;transform:translateY(-1px);}
+.btn-r{background:var(--red);color:#fff;}
+.btn-r:hover{background:#dc2626;transform:translateY(-1px);}
+.btn-o{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-o:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm{padding:.38rem .8rem;font-size:.72rem;}
+
+/* INPUTS */
+.si{width:100%;background:var(--card2);border:1px solid var(--border2);border-radius:var(--r);padding:.55rem 1rem;color:var(--text);font-family:var(--ft);font-size:.82rem;outline:none;transition:border-color .2s;}
+.si:focus{border-color:var(--accent);}
+.si::placeholder{color:var(--muted);}
+.sel{background:var(--card2);border:1px solid var(--border2);border-radius:var(--r);padding:.45rem .8rem;color:var(--text);font-family:var(--ft);font-size:.8rem;outline:none;cursor:pointer;}
+.fp{padding:.25rem .7rem;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.7rem;cursor:pointer;transition:all .2s;font-family:var(--ft);}
+.fp.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
+.fp:hover:not(.active){color:var(--text);border-color:var(--text2);}
+
+/* DASHBOARD */
+.hero{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border2);border-radius:var(--rl);padding:2rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;overflow:hidden;position:relative;}
+.hero::before{content:'';position:absolute;top:-40%;right:-5%;width:300px;height:300px;background:radial-gradient(circle,var(--adim),transparent 70%);pointer-events:none;}
+.h-welcome{font-size:.8rem;color:var(--muted);margin-bottom:.4rem;}
+.h-title{font-family:var(--fs);font-size:1.6rem;font-weight:800;margin-bottom:.5rem;}
+.h-sub{font-size:.85rem;color:var(--text2);margin-bottom:1.2rem;}
+.h-logo-w{position:relative;width:80px;height:80px;flex-shrink:0;}
+.h-logo{width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(34,197,94,.2));}
+.h-logo-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem;}
+.dg{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;margin-bottom:1.5rem;}
+.dc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;text-align:center;transition:all .25s;}
+.dc:hover{border-color:var(--accent);transform:translateY(-2px);}
+.dc-ico{font-size:1.4rem;display:block;margin-bottom:.4rem;}
+.dc-val{font-family:var(--fs);font-size:1.4rem;font-weight:800;display:block;color:var(--accent);}
+.dc-lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem;}
+.stitle{font-family:var(--fs);font-size:.82rem;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);}
+
+/* CLUB SELECT */
+.lf-wrap{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.lfb{display:flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--ft);font-size:.78rem;cursor:pointer;transition:all .2s;}
+.lfb.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
+.lfb:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.8rem;}
+.cc{background:var(--card);border:2px solid var(--border);border-radius:var(--rl);padding:1.2rem 1rem;text-align:center;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.cc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-color,var(--accent));opacity:0;transition:opacity .2s;}
+.cc:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 8px 24px rgba(34,197,94,.1);}
+.cc:hover::before,.cc.sel::before{opacity:1;}
+.cc.sel{border-color:var(--accent);background:var(--adim);}
+.cc-lw{position:relative;width:56px;height:56px;margin:0 auto .7rem;}
+.cc-logo{width:56px;height:56px;object-fit:contain;}
+.cc-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;}
+.cc-n{font-family:var(--fs);font-size:.82rem;font-weight:800;margin-bottom:.2rem;}
+.cc-l{font-size:.65rem;color:var(--muted);margin-bottom:.4rem;}
+.cc-b{font-size:.72rem;color:var(--accent);font-weight:600;}
+.cc-o{font-size:.68rem;color:var(--gold);margin-top:.15rem;}
+
+/* LINEUP */
+.lw{display:grid;grid-template-columns:1fr 300px;gap:1.2rem;height:calc(100vh - 180px);}
+.lfs{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem;display:flex;flex-direction:column;}
+.lfc{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap;}
+.xic{margin-left:auto;font-family:var(--fs);font-size:.82rem;font-weight:800;color:var(--accent);}
+.field{flex:1;background:linear-gradient(180deg,#1a4a1a,#1f5c1f 50%,#1a4a1a);border-radius:10px;border:2px solid #2a5a2a;position:relative;overflow:hidden;min-height:400px;}
+.field::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.015) 0px,rgba(255,255,255,.015) 1px,transparent 1px,transparent 60px);}
+.fm{position:absolute;inset:0;pointer-events:none;}
+.fcl{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.15);}
+.fcc{position:absolute;left:50%;top:50%;width:80px;height:80px;border-radius:50%;border:1px solid rgba(255,255,255,.12);transform:translate(-50%,-50%);}
+.fpt,.fpb{position:absolute;left:22%;right:22%;height:18%;border:1px solid rgba(255,255,255,.1);}
+.fpt{top:0;border-top:none;}
+.fpb{bottom:0;border-bottom:none;}
+.fgt,.fgb{position:absolute;left:38%;right:38%;height:6%;border:1px solid rgba(255,255,255,.1);}
+.fgt{top:0;border-top:none;}
+.fgb{bottom:0;border-bottom:none;}
+#fslots{position:absolute;inset:0;}
+.fsl{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:pointer;z-index:5;transition:all .2s;}
+.fsl:hover .fsa{transform:scale(1.12);}
+.fsa{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--accent);display:flex;align-items:center;justify-content:center;background:rgba(10,20,10,.85);margin:0 auto 3px;position:relative;transition:all .2s;backdrop-filter:blur(4px);overflow:hidden;}
+.fsa img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.fsa.emp{border-color:rgba(255,255,255,.2);border-style:dashed;opacity:.4;}
+.fsa:hover{border-color:var(--gold);box-shadow:0 0 12px var(--gold);}
+.fovr{position:absolute;bottom:-3px;right:-3px;background:var(--gold);color:#000;font-size:.48rem;font-weight:800;padding:1px 3px;border-radius:3px;line-height:1.4;}
+.fpos{position:absolute;top:-3px;left:-3px;background:var(--accent);color:#000;font-size:.45rem;font-weight:800;padding:1px 3px;border-radius:3px;line-height:1.4;}
+.fsn{font-size:.55rem;color:rgba(255,255,255,.9);font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis;}
+.lps{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;}
+.lpsh{padding:.8rem 1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.lpst{font-family:var(--fs);font-size:.82rem;font-weight:800;}
+.lpstabs{display:flex;gap:.25rem;}
+.lpstab{padding:.25rem .6rem;border-radius:6px;border:none;background:transparent;color:var(--muted);font-family:var(--ft);font-size:.7rem;cursor:pointer;transition:all .2s;}
+.lpstab.active{background:var(--accent);color:#000;font-weight:700;}
+.lpsf{display:flex;gap:.3rem;padding:.6rem .8rem;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.lpsl{flex:1;overflow-y:auto;}
+.lpsl::-webkit-scrollbar{width:3px;}
+.lpsl::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.lpi{display:flex;align-items:center;gap:.55rem;padding:.55rem .9rem;border-bottom:1px solid rgba(30,45,30,.5);cursor:pointer;transition:background .15s;}
+.lpi:hover{background:var(--adim);}
+.lpi.xi{background:rgba(34,197,94,.06);border-left:2px solid var(--accent);}
+.lpi:last-child{border-bottom:none;}
+.lpph{position:relative;width:30px;height:30px;flex-shrink:0;}
+.lpphoto{width:30px;height:30px;object-fit:cover;border-radius:50%;border:1.5px solid var(--border2);}
+.lpfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;background:var(--card2);border-radius:50%;}
+.lpin{flex:1;}
+.lpn{font-size:.78rem;font-weight:600;}
+.lpsub{font-size:.62rem;color:var(--muted);}
+.lpovr{font-family:var(--fs);font-size:.8rem;font-weight:800;}
+
+/* POS BADGES */
+.pb{font-size:.58rem;font-weight:800;padding:.12rem .4rem;border-radius:4px;display:inline-block;}
+.GK{background:var(--gdim);color:var(--gold);}
+.DEF{background:var(--bdim);color:var(--blue);}
+.MID{background:rgba(139,92,246,.12);color:#8b5cf6;}
+.ATT{background:var(--rdim);color:var(--red);}
+.oe{color:var(--gold);}
+.og{color:var(--accent);}
+.ob{color:var(--blue);}
+.oa{color:var(--text2);}
+
+/* SQUAD */
+.sqc{display:flex;gap:.8rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap;}
+.sqf{display:flex;gap:.4rem;}
+.stw{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:auto;}
+.st{width:100%;border-collapse:collapse;}
+.st th{padding:.7rem 1rem;text-align:left;font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--card2);}
+.st td{padding:.65rem 1rem;font-size:.8rem;border-bottom:1px solid rgba(30,45,30,.4);white-space:nowrap;}
+.st tbody tr:last-child td{border-bottom:none;}
+.st tbody tr:hover{background:var(--adim);cursor:pointer;}
+.stp{display:flex;align-items:center;gap:.6rem;}
+.stpw{position:relative;width:28px;height:28px;}
+.stphoto{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border2);}
+.stfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;background:var(--card2);border-radius:50%;}
+.stb{font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;}
+.bsti{background:var(--adim);color:var(--accent);}
+.bstb{background:var(--bdim);color:var(--blue);}
+
+/* TRANSFERS */
+.tbbar{margin-top:.5rem;display:flex;align-items:center;gap:1rem;font-size:.82rem;color:var(--text2);}
+.bprog{flex:1;max-width:200px;height:4px;background:var(--border2);border-radius:999px;overflow:hidden;}
+.bfill{height:100%;background:var(--accent);border-radius:999px;transition:width .5s;}
+.tl{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.tp{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;}
+.tph{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1rem;border-bottom:1px solid var(--border);}
+.tpt{font-family:var(--fs);font-size:.9rem;font-weight:800;}
+.tpc{font-size:.72rem;color:var(--muted);}
+.tpctrl{padding:.7rem .9rem;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:.5rem;}
+.tpfil{display:flex;gap:.3rem;flex-wrap:wrap;}
+.tlist{max-height:380px;overflow-y:auto;}
+.tlist::-webkit-scrollbar{width:3px;}
+.tlist::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.ti{display:flex;align-items:center;gap:.65rem;padding:.65rem .9rem;border-bottom:1px solid rgba(30,45,30,.4);cursor:pointer;transition:background .15s;}
+.ti:hover{background:var(--adim);}
+.ti:last-child{border-bottom:none;}
+.tipw{position:relative;width:32px;height:32px;}
+.tiphoto{width:32px;height:32px;border-radius:50%;object-fit:cover;}
+.tifb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--card2);border-radius:50%;}
+.tiin{flex:1;}
+.tin{font-size:.82rem;font-weight:600;}
+.tid{font-size:.65rem;color:var(--muted);margin-top:1px;}
+.tiovr{font-family:var(--fs);font-size:.85rem;font-weight:800;min-width:26px;text-align:center;}
+.tiprice{font-size:.75rem;font-weight:700;min-width:55px;text-align:right;}
+.tibtn{padding:.28rem .7rem;border-radius:6px;border:none;font-size:.65rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--ft);}
+.buy{background:var(--accent);color:#000;}
+.buy:hover{background:var(--accent2);}
+.sell{background:var(--red);color:#fff;}
+.sell:hover{background:#dc2626;}
+.tibtn:disabled{opacity:.3;cursor:not-allowed;}
+.thist{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem;}
+.thi{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r);}
+.tht{font-size:.7rem;font-weight:700;padding:.2rem .55rem;border-radius:4px;}
+.tht.buy{background:var(--adim);color:var(--accent);}
+.tht.sell{background:var(--rdim);color:var(--red);}
+
+/* MATCH */
+.ml{display:grid;grid-template-columns:260px 1fr;gap:1.2rem;height:calc(100vh - 180px);}
+.op{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;}
+.oph{padding:.8rem 1rem;border-bottom:1px solid var(--border);font-family:var(--fs);font-size:.85rem;font-weight:800;}
+.olt{display:flex;gap:.25rem;padding:.5rem .6rem;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.oltb{padding:.2rem .5rem;border-radius:5px;border:none;background:transparent;color:var(--muted);font-family:var(--ft);font-size:.62rem;cursor:pointer;transition:all .2s;}
+.oltb.active{background:var(--accent);color:#000;font-weight:700;}
+.ol{flex:1;overflow-y:auto;}
+.ol::-webkit-scrollbar{width:3px;}
+.ol::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.oi{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border-bottom:1px solid rgba(30,45,30,.4);cursor:pointer;transition:background .15s;}
+.oi:hover{background:var(--adim);}
+.oi.sel{background:rgba(34,197,94,.08);border-left:2px solid var(--accent);}
+.olw{position:relative;width:28px;height:28px;}
+.ologo{width:28px;height:28px;object-fit:contain;}
+.ofb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.oinfo{flex:1;}
+.on{font-size:.78rem;font-weight:600;}
+.ol2{font-size:.62rem;color:var(--muted);}
+.arena{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;display:flex;flex-direction:column;}
+.asb{background:linear-gradient(135deg,#1a3a1a,#0f2a0f);padding:1.5rem;display:flex;justify-content:space-around;align-items:center;border-bottom:1px solid var(--border);}
+.at{text-align:center;flex:1;}
+.atlw{position:relative;width:60px;height:60px;margin:0 auto .5rem;}
+.atlogo{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));}
+.atfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.atn{font-family:var(--fs);font-size:.85rem;font-weight:800;}
+.ato{font-size:.68rem;color:var(--muted);margin-top:.15rem;}
+.ac{text-align:center;padding:0 1rem;}
+.avs{font-family:var(--fs);font-size:1rem;font-weight:800;color:var(--accent);}
+.ascore{font-family:var(--fs);font-size:2.5rem;font-weight:800;letter-spacing:6px;margin:.3rem 0;}
+.astatus{font-size:.7rem;color:var(--muted);}
+.simb{width:100%;padding:.9rem;background:var(--accent);color:#000;font-family:var(--fs);font-weight:800;font-size:.9rem;border:none;cursor:pointer;transition:all .2s;}
+.simb:hover{background:var(--accent2);color:#fff;}
+.simb:disabled{opacity:.4;cursor:not-allowed;}
+.mlog{flex:1;overflow-y:auto;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.3rem;}
+.mlog::-webkit-scrollbar{width:3px;}
+.mlog::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+.mlph{color:var(--muted);font-size:.78rem;text-align:center;padding:2rem;}
+.le{display:flex;align-items:flex-start;gap:.45rem;font-size:.76rem;padding:.25rem 0;border-bottom:1px solid rgba(30,45,30,.35);animation:lin .25s ease;}
+@keyframes lin{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+.lm{font-family:var(--fs);font-size:.62rem;color:var(--accent);font-weight:700;min-width:28px;}
+.lt2{color:var(--text2);flex:1;}
+.lt2.goal{color:var(--gold);font-weight:600;}
+.lt2.card{color:var(--red);}
+.lt2.sub{color:var(--blue);}
+.lt2.info{color:var(--accent);}
+
+/* LEAGUE */
+.lgtabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap;}
+.lgb{padding:.4rem 1rem;border-radius:999px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--ft);font-size:.78rem;cursor:pointer;transition:all .2s;}
+.lgb.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
+.lgb:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+.lgtw{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);overflow:auto;}
+.lgt{width:100%;border-collapse:collapse;}
+.lgt th{padding:.65rem 1rem;text-align:left;font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border);background:var(--card2);}
+.lgt td{padding:.6rem 1rem;font-size:.8rem;border-bottom:1px solid rgba(30,45,30,.4);}
+.lgt tbody tr:hover{background:var(--adim);}
+.lgt tbody tr.myc{background:rgba(34,197,94,.06);}
+.lgt tbody tr:last-child td{border-bottom:none;}
+.lgclub{display:flex;align-items:center;gap:.6rem;}
+.lglw{position:relative;width:22px;height:22px;}
+.lglogo{width:22px;height:22px;object-fit:contain;}
+.lgfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;}
+.lgrk{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;font-family:var(--fs);}
+.r1{background:var(--gold);color:#000;}
+.r2{background:#c0c0c0;color:#000;}
+.r3{background:#cd7f32;color:#000;}
+.rcl{background:var(--adim);color:var(--accent);}
+.rrel{background:var(--rdim);color:var(--red);}
+
+/* RESULTS */
+.rsg{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem;margin-bottom:1.5rem;}
+.rsc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;text-align:center;}
+.rsc span:first-child{font-family:var(--fs);font-size:1.5rem;font-weight:800;display:block;margin-bottom:.2rem;}
+.rsc span:last-child{font-size:.62rem;color:var(--muted);text-transform:uppercase;}
+.rsc.g span:first-child{color:var(--accent);}
+.rsc.gold span:first-child{color:var(--gold);}
+.rsc.r span:first-child{color:var(--red);}
+.rsc.b span:first-child{color:var(--blue);}
+.tsc{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.6rem;margin-bottom:1.5rem;}
+.tscard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:.8rem;display:flex;align-items:center;gap:.7rem;}
+.tsrk{font-family:var(--fs);font-size:1.1rem;font-weight:800;color:var(--muted);min-width:24px;}
+.tspw{position:relative;width:36px;height:36px;}
+.tsphoto{width:36px;height:36px;border-radius:50%;object-fit:cover;}
+.tsfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:var(--card2);border-radius:50%;}
+.tsin{flex:1;}
+.tsname{font-size:.8rem;font-weight:600;}
+.tsdet{font-size:.65rem;color:var(--muted);}
+.tsgoals{font-family:var(--fs);font-size:1rem;font-weight:800;color:var(--accent);}
+.mhist{display:flex;flex-direction:column;gap:.5rem;}
+.mhi{display:flex;align-items:center;gap:1rem;padding:.8rem 1.1rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r);}
+.mht{flex:1;display:flex;align-items:center;gap:.5rem;font-size:.82rem;}
+.mhtl{width:20px;height:20px;object-fit:contain;}
+.mhsc{font-family:var(--fs);font-size:1rem;font-weight:800;letter-spacing:3px;min-width:58px;text-align:center;}
+.mhres{font-size:.7rem;font-weight:700;padding:.18rem .55rem;border-radius:4px;}
+.win{background:var(--adim);color:var(--accent);}
+.draw{background:var(--gdim);color:var(--gold);}
+.loss{background:var(--rdim);color:var(--red);}
+.mhdate{font-size:.68rem;color:var(--muted);}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);}
+.moverlay.show{display:flex;}
+.mcard{background:var(--card);border:1px solid var(--border2);border-radius:var(--rl);padding:1.5rem;max-width:400px;width:90%;position:relative;animation:min .3s ease;}
+@keyframes min{from{opacity:0;transform:scale(.95) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.mcls{position:absolute;top:.8rem;right:.8rem;background:var(--card2);border:1px solid var(--border2);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;font-size:.85rem;transition:all .2s;}
+.mcls:hover{background:var(--rdim);color:var(--red);}
+.mph{display:flex;gap:1rem;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.mphw{position:relative;width:72px;height:72px;flex-shrink:0;}
+.mphoto{width:72px;height:72px;object-fit:cover;border-radius:10px;border:2px solid var(--border2);}
+.mphfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:var(--card2);border-radius:10px;}
+.mpname{font-family:var(--fs);font-size:1.1rem;font-weight:800;margin-bottom:.2rem;}
+.mpdet{font-size:.75rem;color:var(--muted);margin-bottom:.4rem;}
+.mpovr{font-family:var(--fs);font-size:1.5rem;font-weight:800;}
+.msg{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1.2rem;}
+.msgi{background:var(--card2);border:1px solid var(--border);border-radius:var(--r);padding:.7rem;text-align:center;}
+.msgi span:first-child{font-family:var(--fs);font-size:1rem;font-weight:800;display:block;margin-bottom:.2rem;}
+.msgi span:last-child{font-size:.6rem;color:var(--muted);text-transform:uppercase;}
+.mact{display:flex;gap:.6rem;}
+.mact .btn{flex:1;justify-content:center;}
+
+/* NOTIFS */
+#nc{position:fixed;bottom:1.5rem;right:1.5rem;z-index:5000;display:flex;flex-direction:column;gap:.5rem;}
+.notif{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:.8rem 1.2rem;font-size:.82rem;max-width:280px;box-shadow:0 8px 30px rgba(0,0,0,.4);animation:nin .3s ease;}
+@keyframes nin{from{opacity:0;transform:translateX(100%);}to{opacity:1;transform:translateX(0);}}
+.notif.out{animation:nout .3s ease forwards;}
+@keyframes nout{to{opacity:0;transform:translateX(100%);}}
+.notif.success{border-color:var(--accent);}
+.notif.error{border-color:var(--red);}
+.notif.info{border-color:var(--blue);}
+.notif.gold{border-color:var(--gold);}
+.ni2{margin-right:.4rem;}
+.empty{text-align:center;color:var(--muted);font-size:.82rem;padding:2rem;}
+
+@media(max-width:1024px){.dg{grid-template-columns:repeat(3,1fr);}.rsg{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:768px){#sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:200;}.sb-open{transform:translateX(0);}.tb-burger{display:flex;}.lw{grid-template-columns:1fr;}.tl{grid-template-columns:1fr;}.ml{grid-template-columns:1fr;}.dg{grid-template-columns:repeat(2,1fr);}.rsg{grid-template-columns:repeat(2,1fr);}.cg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div style="text-align:center">
+    <span class="sp-ball">⚽</span>
+    <h1 class="sp-title">Football Manager <span>Pro</span></h1>
+    <p class="sp-sub">by DAOUDA Hanane</p>
+    <div class="sp-bar-wrap"><div class="sp-bar"></div></div>
+    <p class="sp-txt" id="sptxt">Chargement des données...</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sb-logo">
+      <span>⚽</span>
+      <div>
+        <div class="sb-logo-txt">FM <span>Pro</span></div>
+        <div class="sb-season" id="sbseason">Saison 2024/25</div>
+      </div>
+    </div>
+    <div class="sb-club">
+      <div class="sb-cl-lw">
+        <img class="sb-cl-logo" id="sblogo" src="" alt=""/>
+        <div class="sb-cl-fb" id="sbfb">⚽</div>
+      </div>
+      <div>
+        <div class="sb-cl-name" id="sbname">Aucun club</div>
+        <div class="sb-cl-lg" id="sblg">—</div>
+      </div>
+    </div>
+    <div class="sb-qs">
+      <div class="sq-i"><span class="sq-v" id="sqbud">—</span><span class="sq-l">Budget</span></div>
+      <div class="sq-i"><span class="sq-v" id="sqovr">—</span><span class="sq-l">OVR</span></div>
+      <div class="sq-i"><span class="sq-v" id="sqpl">—</span><span class="sq-l">Joueurs</span></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-ns">Général</div>
+      <button class="nv active" data-page="dashboard" onclick="goPage('dashboard',this)"><span class="ni">🏠</span> Dashboard</button>
+      <button class="nv" data-page="club" onclick="goPage('club',this)"><span class="ni">🏟️</span> Choisir un club</button>
+      <div class="sb-ns">Mon Équipe</div>
+      <button class="nv" data-page="lineup" onclick="goPage('lineup',this)"><span class="ni">📋</span> Composition</button>
+      <button class="nv" data-page="squad" onclick="goPage('squad',this)"><span class="ni">👥</span> Effectif</button>
+      <button class="nv" data-page="transfers" onclick="goPage('transfers',this)"><span class="ni">💰</span> Transferts</button>
+      <div class="sb-ns">Compétitions</div>
+      <button class="nv" data-page="match" onclick="goPage('match',this)"><span class="ni">⚽</span> Match</button>
+      <button class="nv" data-page="league" onclick="goPage('league',this)"><span class="ni">🏆</span> Classement</button>
+      <button class="nv" data-page="results" onclick="goPage('results',this)"><span class="ni">📊</span> Résultats</button>
+    </nav>
+    <div class="sb-ft">Football Manager Pro v1.0</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <div id="topbar">
+      <div class="tb-l">
+        <button class="tb-burger" onclick="toggleSB()">☰</button>
+        <span class="tb-pt" id="tbpt">Dashboard</span>
+      </div>
+      <div class="tb-r">
+        <div class="tb-s"><span id="tbbud">—</span><span class="tb-sl">Budget</span></div>
+        <div class="tb-s"><span id="tbseason">2024/25</span><span class="tb-sl">Saison</span></div>
+        <div class="tb-s"><span id="tbrec">0V 0N 0D</span><span class="tb-sl">Bilan</span></div>
+      </div>
+    </div>
+
+    <div id="pages">
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="hero">
+          <div>
+            <div class="h-welcome">Bienvenue, Manager 👋</div>
+            <h1 class="h-title" id="dtitle">Choisissez votre club</h1>
+            <p class="h-sub" id="dsub">Sélectionnez un club pour commencer</p>
+            <button class="btn btn-a" onclick="goPage('club',null)">🏟️ Choisir un club</button>
+          </div>
+          <div class="h-logo-w">
+            <img class="h-logo" id="dlogo" src="" alt=""/>
+            <div class="h-logo-fb" id="dfb">⚽</div>
+          </div>
+        </div>
+        <div class="dg" id="dgrid" style="display:none">
+          <div class="dc"><span class="dc-ico">🏆</span><span class="dc-val" id="dcw">0</span><span class="dc-lbl">Victoires</span></div>
+          <div class="dc"><span class="dc-ico">🤝</span><span class="dc-val" id="dcd">0</span><span class="dc-lbl">Nuls</span></div>
+          <div class="dc"><span class="dc-ico">💔</span><span class="dc-val" id="dcl">0</span><span class="dc-lbl">Défaites</span></div>
+          <div class="dc"><span class="dc-ico">⚽</span><span class="dc-val" id="dcg">0</span><span class="dc-lbl">Buts</span></div>
+          <div class="dc"><span class="dc-ico">💰</span><span class="dc-val" id="dcs">0M€</span><span class="dc-lbl">Dépensé</span></div>
+          <div class="dc"><span class="dc-ico">📈</span><span class="dc-val" id="dce">0M€</span><span class="dc-lbl">Gagné</span></div>
+        </div>
+        <div class="stitle" id="drtt" style="display:none">📋 Derniers résultats</div>
+        <div class="mhist" id="dres"></div>
+      </div>
+
+      <!-- CLUB -->
+      <div class="page" id="page-club">
+        <div class="ph"><h2>🏟️ Choisir un club</h2><p>Sélectionne ta ligue et ton club</p></div>
+        <div class="lf-wrap" id="lfwrap"></div>
+        <div class="cg" id="cgrid"></div>
+      </div>
+
+      <!-- LINEUP -->
+      <div class="page" id="page-lineup">
+        <div class="ph"><h2>📋 Composition</h2><p>Place tes 11 titulaires sur le terrain</p></div>
+        <div class="lw">
+          <div class="lfs">
+            <div class="lfc">
+              <select class="sel" id="fsel" onchange="changeFm()">
+                <option value="4-3-3">4-3-3</option>
+                <option value="4-4-2">4-4-2</option>
+                <option value="4-2-3-1">4-2-3-1</option>
+                <option value="3-5-2">3-5-2</option>
+                <option value="5-3-2">5-3-2</option>
+                <option value="4-1-4-1">4-1-4-1</option>
+              </select>
+              <button class="btn btn-a btn-sm" onclick="autoFill()">⚡ Auto</button>
+              <button class="btn btn-o btn-sm" onclick="clearXI()">✕ Vider</button>
+              <span class="xic" id="xic">0/11</span>
+            </div>
+            <div class="field" id="field">
+              <div class="fm"><div class="fcl"></div><div class="fcc"></div><div class="fpt"></div><div class="fpb"></div><div class="fgt"></div><div class="fgb"></div></div>
+              <div id="fslots"></div>
+            </div>
+          </div>
+          <div class="lps">
+            <div class="lpsh">
+              <span class="lpst">Joueurs</span>
+              <div class="lpstabs">
+                <button class="lpstab active" onclick="setLT('all',this)">Tous</button>
+                <button class="lpstab" onclick="setLT('xi',this)">XI</button>
+                <button class="lpstab" onclick="setLT('bench',this)">Banc</button>
+              </div>
+            </div>
+            <div class="lpsf">
+              <button class="fp active" onclick="setLF('all',this)">Tous</button>
+              <button class="fp" onclick="setLF('GK',this)">GK</button>
+              <button class="fp" onclick="setLF('DEF',this)">DEF</button>
+              <button class="fp" onclick="setLF('MID',this)">MIL</button>
+              <button class="fp" onclick="setLF('ATT',this)">ATT</button>
+            </div>
+            <div class="lpsl" id="lpsl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SQUAD -->
+      <div class="page" id="page-squad">
+        <div class="ph"><h2>👥 Effectif</h2><p id="sqlbl">Tous les joueurs</p></div>
+        <div class="sqc">
+          <input type="text" class="si" id="sqsearch" placeholder="🔍 Rechercher..." oninput="renderSQ()" style="max-width:280px"/>
+          <div class="sqf">
+            <button class="fp active" onclick="setSQF('all',this)">Tous</button>
+            <button class="fp" onclick="setSQF('GK',this)">GK</button>
+            <button class="fp" onclick="setSQF('DEF',this)">DEF</button>
+            <button class="fp" onclick="setSQF('MID',this)">MIL</button>
+            <button class="fp" onclick="setSQF('ATT',this)">ATT</button>
+          </div>
+        </div>
+        <div class="stw">
+          <table class="st">
+            <thead><tr><th>#</th><th>Joueur</th><th>Pos</th><th>OVR</th><th>Age</th><th>Buts</th><th>Passes</th><th>Matchs</th><th>Valeur</th><th>Statut</th></tr></thead>
+            <tbody id="sqbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TRANSFERS -->
+      <div class="page" id="page-transfers">
+        <div class="ph">
+          <h2>💰 Marché des Transferts</h2>
+          <div class="tbbar">Budget : <strong id="tbud">—</strong><div class="bprog"><div class="bfill" id="bfill"></div></div></div>
+        </div>
+        <div class="tl">
+          <div class="tp">
+            <div class="tph"><span class="tpt">🏪 Disponibles</span><span class="tpc" id="buycnt">0</span></div>
+            <div class="tpctrl">
+              <input type="text" class="si" id="buysrch" placeholder="🔍 Rechercher..." oninput="renderBuy()"/>
+              <div class="tpfil">
+                <button class="fp active" onclick="setBF('all',this)">Tous</button>
+                <button class="fp" onclick="setBF('GK',this)">GK</button>
+                <button class="fp" onclick="setBF('DEF',this)">DEF</button>
+                <button class="fp" onclick="setBF('MID',this)">MIL</button>
+                <button class="fp" onclick="setBF('ATT',this)">ATT</button>
+                <button class="fp" onclick="setBF('cheap',this)">💸 &lt;30M</button>
+                <button class="fp" onclick="setBF('elite',this)">⭐ 88+</button>
+              </div>
+            </div>
+            <div class="tlist" id="buylist"></div>
+          </div>
+          <div class="tp">
+            <div class="tph"><span class="tpt">💸 Vendre</span><span class="tpc" id="sellcnt">0</span></div>
+            <div class="tpctrl">
+              <input type="text" class="si" id="sellsrch" placeholder="🔍 Rechercher..." oninput="renderSell()"/>
+              <div class="tpfil">
+                <button class="fp active" onclick="setSF('all',this)">Tous</button>
+                <button class="fp" onclick="setSF('GK',this)">GK</button>
+                <button class="fp" onclick="setSF('DEF',this)">DEF</button>
+                <button class="fp" onclick="setSF('MID',this)">MIL</button>
+                <button class="fp" onclick="setSF('ATT',this)">ATT</button>
+              </div>
+            </div>
+            <div class="tlist" id="selllist"></div>
+          </div>
+        </div>
+        <div class="stitle" style="margin-top:1.5rem">📜 Historique transferts</div>
+        <div class="thist" id="thist"><div class="empty">Aucun transfert</div></div>
+      </div>
+
+      <!-- MATCH -->
+      <div class="page" id="page-match">
+        <div class="ph"><h2>⚽ Match</h2><p>Choisis ton adversaire et simule le match</p></div>
+        <div class="ml">
+          <div class="op">
+            <div class="oph">🏟️ Adversaire</div>
+            <div class="olt" id="oltabs"></div>
+            <div class="ol" id="olist"></div>
+          </div>
+          <div class="arena">
+            <div class="asb">
+              <div class="at">
+                <div class="atlw"><img class="atlogo" id="amylogo" src="" onerror="this.style.display='none';document.getElementById('amyfb').style.display='flex'"/><div class="atfb" id="amyfb">⚽</div></div>
+                <div class="atn" id="amyn">Mon Club</div>
+                <div class="ato" id="amyo">OVR —</div>
+              </div>
+              <div class="ac"><div class="avs">VS</div><div class="ascore" id="ascore">— : —</div><div class="astatus" id="astatus">En attente</div></div>
+              <div class="at">
+                <div class="atlw"><img class="atlogo" id="aopplogo" src="" onerror="this.style.display='none';document.getElementById('aoppfb').style.display='flex'"/><div class="atfb" id="aoppfb">❓</div></div>
+                <div class="atn" id="aoppn">Adversaire</div>
+                <div class="ato" id="aoppo">OVR —</div>
+              </div>
+            </div>
+            <button class="simb" id="simb" onclick="simMatch()" disabled>▶ Lancer le match</button>
+            <div class="mlog" id="mlog"><div class="mlph">Sélectionne un adversaire</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEAGUE -->
+      <div class="page" id="page-league">
+        <div class="ph"><h2>🏆 Classement</h2><p>Table de ta ligue</p></div>
+        <div class="lgtabs" id="lgtabs"></div>
+        <div class="lgtw">
+          <table class="lgt">
+            <thead><tr><th>#</th><th>Club</th><th>MJ</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th><th>+/-</th><th>Pts</th></tr></thead>
+            <tbody id="lgtbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="page" id="page-results">
+        <div class="ph"><h2>📊 Résultats</h2><p>Tes performances cette saison</p></div>
+        <div class="rsg">
+          <div class="rsc g"><span id="rsw">0</span><span>Victoires</span></div>
+          <div class="rsc gold"><span id="rsd">0</span><span>Nuls</span></div>
+          <div class="rsc r"><span id="rsl">0</span><span>Défaites</span></div>
+          <div class="rsc b"><span id="rsg">0</span><span>Buts</span></div>
+          <div class="rsc"><span id="rsc2">0</span><span>Encaissés</span></div>
+          <div class="rsc"><span id="rsrat">—</span><span>% Victoires</span></div>
+        </div>
+        <div class="stitle">⚽ Top buteurs</div>
+        <div class="tsc" id="topsc"></div>
+        <div class="stitle">📋 Historique</div>
+        <div class="mhist" id="mhist"><div class="empty">Aucun match joué</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="moverlay" id="pmodal" onclick="closeMod()">
+  <div class="mcard" onclick="event.stopPropagation()">
+    <button class="mcls" onclick="closeMod()">✕</button>
+    <div class="mph">
+      <div class="mphw"><img class="mphoto" id="mphoto" src="" alt=""/><div class="mphfb" id="mphfb">👤</div></div>
+      <div><div class="mpname" id="mpname">—</div><div class="mpdet" id="mpdet">—</div><div class="mpovr" id="mpovr">—</div></div>
+    </div>
+    <div class="msg">
+      <div class="msgi"><span id="msg">0</span><span>Buts</span></div>
+      <div class="msgi"><span id="mas">0</span><span>Passes</span></div>
+      <div class="msgi"><span id="map">0</span><span>Matchs</span></div>
+      <div class="msgi"><span id="mpr">0</span><span>Valeur</span></div>
+    </div>
+    <div class="mact" id="mact"></div>
+  </div>
+</div>
+
+<!-- NOTIFS -->
+<div id="nc"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+const LEAGUES={PL:{id:'PL',name:'Premier League',country:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},LL:{id:'LL',name:'La Liga',country:'🇪🇸'},L1:{id:'L1',name:'Ligue 1',country:'🇫🇷'},BL:{id:'BL',name:'Bundesliga',country:'🇩🇪'},SA:{id:'SA',name:'Serie A',country:'🇮🇹'},LP:{id:'LP',name:'Liga Portugal',country:'🇵🇹'},SL:{id:'SL',name:'Süper Lig',country:'🇹🇷'},SPL:{id:'SPL',name:'Saudi Pro League',country:'🇸🇦'}};
+
+const CLUBS={
+  arsenal:{id:'arsenal',name:'Arsenal',league:'PL',budget:180,stadium:'Emirates',city:'Londres',logo:'https://api.sofascore.app/api/v1/team/42/image',color:'#EF0107'},
+  astonvilla:{id:'astonvilla',name:'Aston Villa',league:'PL',budget:120,stadium:'Villa Park',city:'Birmingham',logo:'https://api.sofascore.app/api/v1/team/40/image',color:'#95BFE5'},
+  chelsea:{id:'chelsea',name:'Chelsea',league:'PL',budget:200,stadium:'Stamford Bridge',city:'Londres',logo:'https://api.sofascore.app/api/v1/team/38/image',color:'#034694'},
+  liverpool:{id:'liverpool',name:'Liverpool',league:'PL',budget:200,stadium:'Anfield',city:'Liverpool',logo:'https://api.sofascore.app/api/v1/team/44/image',color:'#C8102E'},
+  mancity:{id:'mancity',name:'Man. City',league:'PL',budget:250,stadium:'Etihad',city:'Manchester',logo:'https://api.sofascore.app/api/v1/team/17/image',color:'#6CABDD'},
+  manutd:{id:'manutd',name:'Man. United',league:'PL',budget:180,stadium:'Old Trafford',city:'Manchester',logo:'https://api.sofascore.app/api/v1/team/35/image',color:'#DA291C'},
+  newcastle:{id:'newcastle',name:'Newcastle',league:'PL',budget:160,stadium:"St. James' Park",city:'Newcastle',logo:'https://api.sofascore.app/api/v1/team/39/image',color:'#241F20'},
+  spurs:{id:'spurs',name:'Tottenham',league:'PL',budget:150,stadium:'Tottenham Hotspur Stadium',city:'Londres',logo:'https://api.sofascore.app/api/v1/team/33/image',color:'#132257'},
+  westham:{id:'westham',name:'West Ham',league:'PL',budget:100,stadium:'London Stadium',city:'Londres',logo:'https://api.sofascore.app/api/v1/team/37/image',color:'#7A263A'},
+  wolves:{id:'wolves',name:'Wolverhampton',league:'PL',budget:85,stadium:'Molineux',city:'Wolverhampton',logo:'https://api.sofascore.app/api/v1/team/3/image',color:'#FDB913'},
+  brighton:{id:'brighton',name:'Brighton',league:'PL',budget:110,stadium:'Amex Stadium',city:'Brighton',logo:'https://api.sofascore.app/api/v1/team/30/image',color:'#0057B8'},
+  fulham:{id:'fulham',name:'Fulham',league:'PL',budget:90,stadium:'Craven Cottage',city:'Londres',logo:'https://api.sofascore.app/api/v1/team/43/image',color:'#CC0000'},
+  everton:{id:'everton',name:'Everton',league:'PL',budget:80,stadium:'Goodison Park',city:'Liverpool',logo:'https://api.sofascore.app/api/v1/team/48/image',color:'#003399'},
+  brentford:{id:'brentford',name:'Brentford',league:'PL',budget:75,stadium:'Gtech Community',city:'Londres',logo:'https://api.sofascore.app/api/v1/team/4153/image',color:'#e30613'},
+  crystalpalace:{id:'crystalpalace',name:'Crystal Palace',league:'PL',budget:85,stadium:'Selhurst Park',city:'Londres',logo:'https://api.sofascore.app/api/v1/team/7/image',color:'#1B458F'},
+  nottmforest:{id:'nottmforest',name:"Nott'm Forest",league:'PL',budget:85,stadium:'City Ground',city:'Nottingham',logo:'https://api.sofascore.app/api/v1/team/14/image',color:'#DD0000'},
+  leicester:{id:'leicester',name:'Leicester City',league:'PL',budget:75,stadium:'King Power',city:'Leicester',logo:'https://api.sofascore.app/api/v1/team/31/image',color:'#003090'},
+  southampton:{id:'southampton',name:'Southampton',league:'PL',budget:60,stadium:"St Mary's",city:'Southampton',logo:'https://api.sofascore.app/api/v1/team/45/image',color:'#D71920'},
+  bournemouth:{id:'bournemouth',name:'Bournemouth',league:'PL',budget:70,stadium:'Vitality Stadium',city:'Bournemouth',logo:'https://api.sofascore.app/api/v1/team/60/image',color:'#DA291C'},
+  ipswichtown:{id:'ipswichtown',name:'Ipswich Town',league:'PL',budget:60,stadium:'Portman Road',city:'Ipswich',logo:'https://api.sofascore.app/api/v1/team/32/image',color:'#0044A9'},
+  realmadrid:{id:'realmadrid',name:'Real Madrid',league:'LL',budget:280,stadium:'Santiago Bernabéu',city:'Madrid',logo:'https://api.sofascore.app/api/v1/team/2829/image',color:'#FEBE10'},
+  barca:{id:'barca',name:'FC Barcelone',league:'LL',budget:200,stadium:'Estadi Olímpic',city:'Barcelone',logo:'https://api.sofascore.app/api/v1/team/2817/image',color:'#A50044'},
+  atletico:{id:'atletico',name:'Atlético Madrid',league:'LL',budget:160,stadium:'Metropolitano',city:'Madrid',logo:'https://api.sofascore.app/api/v1/team/45/image',color:'#CE3524'},
+  sevilla:{id:'sevilla',name:'Sevilla FC',league:'LL',budget:110,stadium:'Sánchez-Pizjuán',city:'Séville',logo:'https://api.sofascore.app/api/v1/team/2833/image',color:'#D71920'},
+  villarreal:{id:'villarreal',name:'Villarreal CF',league:'LL',budget:110,stadium:'Estadio de la Cerámica',city:'Villarreal',logo:'https://api.sofascore.app/api/v1/team/2819/image',color:'#FFD700'},
+  realsociedad:{id:'realsociedad',name:'Real Sociedad',league:'LL',budget:100,stadium:'Reale Arena',city:'Saint-Sébastien',logo:'https://api.sofascore.app/api/v1/team/683/image',color:'#0067B1'},
+  betis:{id:'betis',name:'Real Betis',league:'LL',budget:90,stadium:'Benito Villamarín',city:'Séville',logo:'https://api.sofascore.app/api/v1/team/3842/image',color:'#00954C'},
+  athleticclub:{id:'athleticclub',name:'Athletic Club',league:'LL',budget:100,stadium:'San Mamés',city:'Bilbao',logo:'https://api.sofascore.app/api/v1/team/44/image',color:'#EE2523'},
+  valencia:{id:'valencia',name:'Valencia CF',league:'LL',budget:90,stadium:'Mestalla',city:'Valence',logo:'https://api.sofascore.app/api/v1/team/2836/image',color:'#FF7900'},
+  celta:{id:'celta',name:'Celta de Vigo',league:'LL',budget:65,stadium:'Balaídos',city:'Vigo',logo:'https://api.sofascore.app/api/v1/team/558/image',color:'#83CFEC'},
+  osasuna:{id:'osasuna',name:'CA Osasuna',league:'LL',budget:60,stadium:'El Sadar',city:'Pampelune',logo:'https://api.sofascore.app/api/v1/team/331/image',color:'#BB0032'},
+  girona:{id:'girona',name:'Girona FC',league:'LL',budget:80,stadium:'Montilivi',city:'Gérone',logo:'https://api.sofascore.app/api/v1/team/12321/image',color:'#CD1F2A'},
+  alaves:{id:'alaves',name:'Deportivo Alavés',league:'LL',budget:50,stadium:'Mendizorroza',city:'Vitoria',logo:'https://api.sofascore.app/api/v1/team/891/image',color:'#1D5BA4'},
+  getafe:{id:'getafe',name:'Getafe CF',league:'LL',budget:55,stadium:'Coliseum',city:'Getafe',logo:'https://api.sofascore.app/api/v1/team/3305/image',color:'#005B99'},
+  mallorca:{id:'mallorca',name:'RCD Mallorca',league:'LL',budget:55,stadium:'Visit Mallorca',city:'Palma',logo:'https://api.sofascore.app/api/v1/team/743/image',color:'#C2002B'},
+  laspalmas:{id:'laspalmas',name:'Las Palmas',league:'LL',budget:50,stadium:'Gran Canaria',city:'Las Palmas',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#FFED00'},
+  leganes:{id:'leganes',name:'CD Leganés',league:'LL',budget:45,stadium:'Butarque',city:'Leganés',logo:'https://api.sofascore.app/api/v1/team/4336/image',color:'#0045A0'},
+  valladolid:{id:'valladolid',name:'Real Valladolid',league:'LL',budget:45,stadium:'José Zorrilla',city:'Valladolid',logo:'https://api.sofascore.app/api/v1/team/873/image',color:'#701A75'},
+  espanyol:{id:'espanyol',name:'Espanyol',league:'LL',budget:55,stadium:'RCDE Stadium',city:'Barcelone',logo:'https://api.sofascore.app/api/v1/team/714/image',color:'#005796'},
+  psg:{id:'psg',name:'Paris Saint-Germain',league:'L1',budget:250,stadium:'Parc des Princes',city:'Paris',logo:'https://api.sofascore.app/api/v1/team/1644/image',color:'#003087'},
+  monaco:{id:'monaco',name:'AS Monaco',league:'L1',budget:130,stadium:'Stade Louis II',city:'Monaco',logo:'https://api.sofascore.app/api/v1/team/1041/image',color:'#CE1126'},
+  marseille:{id:'marseille',name:'Olympique Marseille',league:'L1',budget:130,stadium:'Orange Vélodrome',city:'Marseille',logo:'https://api.sofascore.app/api/v1/team/1075/image',color:'#2FAEE0'},
+  lyon:{id:'lyon',name:'Olympique Lyon',league:'L1',budget:120,stadium:'Groupama Stadium',city:'Lyon',logo:'https://api.sofascore.app/api/v1/team/1077/image',color:'#0050A0'},
+  lille:{id:'lille',name:'LOSC Lille',league:'L1',budget:110,stadium:'Pierre-Mauroy',city:'Lille',logo:'https://api.sofascore.app/api/v1/team/1076/image',color:'#C41E3A'},
+  rennes:{id:'rennes',name:'Stade Rennais',league:'L1',budget:100,stadium:'Roazhon Park',city:'Rennes',logo:'https://api.sofascore.app/api/v1/team/1084/image',color:'#CC0000'},
+  nice:{id:'nice',name:'OGC Nice',league:'L1',budget:95,stadium:'Allianz Riviera',city:'Nice',logo:'https://api.sofascore.app/api/v1/team/1080/image',color:'#000000'},
+  lens:{id:'lens',name:'RC Lens',league:'L1',budget:90,stadium:'Bollaert-Delelis',city:'Lens',logo:'https://api.sofascore.app/api/v1/team/1090/image',color:'#E30613'},
+  strasbourg:{id:'strasbourg',name:'RC Strasbourg',league:'L1',budget:70,stadium:'Meinau',city:'Strasbourg',logo:'https://api.sofascore.app/api/v1/team/1081/image',color:'#0050A0'},
+  reims:{id:'reims',name:'Stade de Reims',league:'L1',budget:70,stadium:'Auguste Delaune',city:'Reims',logo:'https://api.sofascore.app/api/v1/team/1085/image',color:'#CC0000'},
+  brest:{id:'brest',name:'Stade Brestois',league:'L1',budget:70,stadium:'Francis-Le Blé',city:'Brest',logo:'https://api.sofascore.app/api/v1/team/1079/image',color:'#CC0000'},
+  toulouse:{id:'toulouse',name:'Toulouse FC',league:'L1',budget:65,stadium:'Stadium de Toulouse',city:'Toulouse',logo:'https://api.sofascore.app/api/v1/team/1091/image',color:'#701A75'},
+  montpellier:{id:'montpellier',name:'Montpellier HSC',league:'L1',budget:65,stadium:'Mosson',city:'Montpellier',logo:'https://api.sofascore.app/api/v1/team/1087/image',color:'#F47920'},
+  nantes:{id:'nantes',name:'FC Nantes',league:'L1',budget:65,stadium:'Beaujoire',city:'Nantes',logo:'https://api.sofascore.app/api/v1/team/1083/image',color:'#FFBE00'},
+  saintetienne:{id:'saintetienne',name:'Saint-Étienne',league:'L1',budget:55,stadium:'Geoffroy-Guichard',city:'Saint-Étienne',logo:'https://api.sofascore.app/api/v1/team/1078/image',color:'#007339'},
+  auxerre:{id:'auxerre',name:'AJ Auxerre',league:'L1',budget:45,stadium:'Abbé Deschamps',city:'Auxerre',logo:'https://api.sofascore.app/api/v1/team/1082/image',color:'#003189'},
+  angers:{id:'angers',name:'Angers SCO',league:'L1',budget:50,stadium:'Raymond Kopa',city:'Angers',logo:'https://api.sofascore.app/api/v1/team/1086/image',color:'#000000'},
+  havre:{id:'havre',name:'Le Havre AC',league:'L1',budget:50,stadium:'Stade Océane',city:'Le Havre',logo:'https://api.sofascore.app/api/v1/team/1089/image',color:'#0055A4'},
+  bayernmunich:{id:'bayernmunich',name:'Bayern München',league:'BL',budget:250,stadium:'Allianz Arena',city:'Munich',logo:'https://api.sofascore.app/api/v1/team/2672/image',color:'#DC052D'},
+  dortmund:{id:'dortmund',name:'Borussia Dortmund',league:'BL',budget:160,stadium:'Signal Iduna Park',city:'Dortmund',logo:'https://api.sofascore.app/api/v1/team/2673/image',color:'#FDE100'},
+  leverkusen:{id:'leverkusen',name:'Bayer Leverkusen',league:'BL',budget:150,stadium:'BayArena',city:'Leverkusen',logo:'https://api.sofascore.app/api/v1/team/2680/image',color:'#E32221'},
+  leipzig:{id:'leipzig',name:'RB Leipzig',league:'BL',budget:140,stadium:'Red Bull Arena',city:'Leipzig',logo:'https://api.sofascore.app/api/v1/team/23826/image',color:'#CC0000'},
+  eintracht:{id:'eintracht',name:'Eintracht Frankfurt',league:'BL',budget:110,stadium:'Deutsche Bank Park',city:'Francfort',logo:'https://api.sofascore.app/api/v1/team/2681/image',color:'#E1000F'},
+  stuttgart:{id:'stuttgart',name:'VfB Stuttgart',league:'BL',budget:110,stadium:'MHPArena',city:'Stuttgart',logo:'https://api.sofascore.app/api/v1/team/2702/image',color:'#CC0000'},
+  wolfsburg:{id:'wolfsburg',name:'VfL Wolfsburg',league:'BL',budget:100,stadium:'Volkswagen Arena',city:'Wolfsbourg',logo:'https://api.sofascore.app/api/v1/team/2695/image',color:'#65B32E'},
+  borussiamg:{id:'borussiamg',name:"B. M'gladbach",league:'BL',budget:100,stadium:'Borussia-Park',city:"M'gladbach",logo:'https://api.sofascore.app/api/v1/team/2688/image',color:'#000000'},
+  hoffenheim:{id:'hoffenheim',name:'TSG Hoffenheim',league:'BL',budget:90,stadium:'PreZero Arena',city:'Sinsheim',logo:'https://api.sofascore.app/api/v1/team/2704/image',color:'#1965A2'},
+  freiburg:{id:'freiburg',name:'SC Freiburg',league:'BL',budget:85,stadium:'Europa-Park Stadion',city:'Fribourg',logo:'https://api.sofascore.app/api/v1/team/2697/image',color:'#CC0000'},
+  werderbremen:{id:'werderbremen',name:'Werder Bremen',league:'BL',budget:80,stadium:'WESERSTADION',city:'Brême',logo:'https://api.sofascore.app/api/v1/team/2694/image',color:'#007A3D'},
+  mainz:{id:'mainz',name:'1. FSV Mainz 05',league:'BL',budget:80,stadium:'Mewa Arena',city:'Mayence',logo:'https://api.sofascore.app/api/v1/team/2698/image',color:'#CC0000'},
+  unionberlin:{id:'unionberlin',name:'1. FC Union Berlin',league:'BL',budget:85,stadium:'An der Alten Försterei',city:'Berlin',logo:'https://api.sofascore.app/api/v1/team/12321/image',color:'#CC0000'},
+  augsburg:{id:'augsburg',name:'FC Augsburg',league:'BL',budget:65,stadium:'WWK Arena',city:'Augsburg',logo:'https://api.sofascore.app/api/v1/team/2697/image',color:'#BA3733'},
+  bochum:{id:'bochum',name:'VfL Bochum',league:'BL',budget:55,stadium:'Vonovia Ruhrstadion',city:'Bochum',logo:'https://api.sofascore.app/api/v1/team/2793/image',color:'#005CA9'},
+  hamburg:{id:'hamburg',name:'Hamburger SV',league:'BL',budget:70,stadium:'Volksparkstadion',city:'Hambourg',logo:'https://api.sofascore.app/api/v1/team/2678/image',color:'#005CA9'},
+  stpauli:{id:'stpauli',name:'FC St. Pauli',league:'BL',budget:60,stadium:'Millerntor-Stadion',city:'Hambourg',logo:'https://api.sofascore.app/api/v1/team/2691/image',color:'#72341C'},
+  holsteinKiel:{id:'holsteinKiel',name:'Holstein Kiel',league:'BL',budget:50,stadium:'Holstein-Stadion',city:'Kiel',logo:'https://api.sofascore.app/api/v1/team/2706/image',color:'#CC0000'},
+  inter:{id:'inter',name:'Inter Milan',league:'SA',budget:170,stadium:'San Siro',city:'Milan',logo:'https://api.sofascore.app/api/v1/team/2697/image',color:'#010E80'},
+  milan:{id:'milan',name:'AC Milan',league:'SA',budget:165,stadium:'San Siro',city:'Milan',logo:'https://api.sofascore.app/api/v1/team/2692/image',color:'#CC0000'},
+  juventus:{id:'juventus',name:'Juventus FC',league:'SA',budget:160,stadium:'Allianz Stadium',city:'Turin',logo:'https://api.sofascore.app/api/v1/team/2699/image',color:'#000000'},
+  napoli:{id:'napoli',name:'SSC Napoli',league:'SA',budget:155,stadium:'Diego Armando Maradona',city:'Naples',logo:'https://api.sofascore.app/api/v1/team/2690/image',color:'#12A0C3'},
+  roma:{id:'roma',name:'AS Roma',league:'SA',budget:140,stadium:'Stadio Olimpico',city:'Rome',logo:'https://api.sofascore.app/api/v1/team/2687/image',color:'#CC0000'},
+  atalanta:{id:'atalanta',name:'Atalanta BC',league:'SA',budget:140,stadium:'Gewiss Stadium',city:'Bergame',logo:'https://api.sofascore.app/api/v1/team/2686/image',color:'#1C5FAD'},
+  lazio:{id:'lazio',name:'SS Lazio',league:'SA',budget:110,stadium:'Stadio Olimpico',city:'Rome',logo:'https://api.sofascore.app/api/v1/team/2693/image',color:'#87CEEB'},
+  fiorentina:{id:'fiorentina',name:'ACF Fiorentina',league:'SA',budget:100,stadium:'Artemio Franchi',city:'Florence',logo:'https://api.sofascore.app/api/v1/team/2682/image',color:'#4B0082'},
+  torino:{id:'torino',name:'Torino FC',league:'SA',budget:80,stadium:'Olimpico Grande Torino',city:'Turin',logo:'https://api.sofascore.app/api/v1/team/2710/image',color:'#8B0000'},
+  bologna:{id:'bologna',name:'Bologna FC',league:'SA',budget:90,stadium:"Renato Dall'Ara",city:'Bologne',logo:'https://api.sofascore.app/api/v1/team/2699/image',color:'#CC0000'},
+  monza:{id:'monza',name:'AC Monza',league:'SA',budget:80,stadium:'Stadio Brianteo',city:'Monza',logo:'https://api.sofascore.app/api/v1/team/8672/image',color:'#CC0000'},
+  udinese:{id:'udinese',name:'Udinese Calcio',league:'SA',budget:65,stadium:'Bluenergy Stadium',city:'Udine',logo:'https://api.sofascore.app/api/v1/team/2709/image',color:'#000000'},
+  genoa:{id:'genoa',name:'Genoa CFC',league:'SA',budget:65,stadium:'Luigi Ferraris',city:'Gênes',logo:'https://api.sofascore.app/api/v1/team/2684/image',color:'#CC0000'},
+  empoli:{id:'empoli',name:'Empoli FC',league:'SA',budget:55,stadium:'Carlo Castellani',city:'Empoli',logo:'https://api.sofascore.app/api/v1/team/2703/image',color:'#0080C8'},
+  lecce:{id:'lecce',name:'US Lecce',league:'SA',budget:50,stadium:'Via del Mare',city:'Lecce',logo:'https://api.sofascore.app/api/v1/team/2708/image',color:'#FFD700'},
+  cagliari:{id:'cagliari',name:'Cagliari Calcio',league:'SA',budget:55,stadium:'Unipol Domus',city:'Cagliari',logo:'https://api.sofascore.app/api/v1/team/2700/image',color:'#CC0000'},
+  parma:{id:'parma',name:'Parma Calcio',league:'SA',budget:60,stadium:'Ennio Tardini',city:'Parme',logo:'https://api.sofascore.app/api/v1/team/2701/image',color:'#FFC72C'},
+  como:{id:'como',name:'Como 1907',league:'SA',budget:60,stadium:'Giuseppe Sinigaglia',city:'Côme',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#0032A0'},
+  venezia:{id:'venezia',name:'Venezia FC',league:'SA',budget:55,stadium:'Pier Luigi Penzo',city:'Venise',logo:'https://api.sofascore.app/api/v1/team/2712/image',color:'#FF7900'},
+  verona:{id:'verona',name:'Hellas Verona',league:'SA',budget:65,stadium:'Bentegodi',city:'Vérone',logo:'https://api.sofascore.app/api/v1/team/2711/image',color:'#FFD700'},
+  sporting:{id:'sporting',name:'Sporting CP',league:'LP',budget:120,stadium:'José Alvalade',city:'Lisbonne',logo:'https://api.sofascore.app/api/v1/team/2680/image',color:'#009900'},
+  benfica:{id:'benfica',name:'SL Benfica',league:'LP',budget:140,stadium:'Estádio da Luz',city:'Lisbonne',logo:'https://api.sofascore.app/api/v1/team/2684/image',color:'#CC0000'},
+  porto:{id:'porto',name:'FC Porto',league:'LP',budget:130,stadium:'Estádio do Dragão',city:'Porto',logo:'https://api.sofascore.app/api/v1/team/2697/image',color:'#003399'},
+  braga:{id:'braga',name:'SC Braga',league:'LP',budget:85,stadium:'Estádio Municipal de Braga',city:'Braga',logo:'https://api.sofascore.app/api/v1/team/2706/image',color:'#CC0000'},
+  guimaraes:{id:'guimaraes',name:'Vitória SC',league:'LP',budget:60,stadium:'Dom Afonso Henriques',city:'Guimarães',logo:'https://api.sofascore.app/api/v1/team/2706/image',color:'#000000'},
+  estoril:{id:'estoril',name:'GD Estoril',league:'LP',budget:35,stadium:'António Coimbra da Mota',city:'Estoril',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#FFD700'},
+  famalicao:{id:'famalicao',name:'FC Famalicão',league:'LP',budget:35,stadium:'22 de Junho',city:'Famalicão',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#CC0000'},
+  arouca:{id:'arouca',name:'FC Arouca',league:'LP',budget:35,stadium:'Arouca',city:'Arouca',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#FFFF00'},
+  casapia:{id:'casapia',name:'Casa Pia AC',league:'LP',budget:30,stadium:'Pina Manique',city:'Lisbonne',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#000080'},
+  riodeave:{id:'riodeave',name:'FC Rio Ave',league:'LP',budget:35,stadium:'Estádio dos Arcos',city:'Vila do Conde',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#008000'},
+  moreirense:{id:'moreirense',name:'Moreirense FC',league:'LP',budget:30,stadium:'Comendador Joaquim',city:'Moreira',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#008000'},
+  nacional:{id:'nacional',name:'CD Nacional',league:'LP',budget:30,stadium:'Estádio da Madeira',city:'Funchal',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#000000'},
+  farense:{id:'farense',name:'SC Farense',league:'LP',budget:30,stadium:'Estádio de São Luís',city:'Faro',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#FF8000'},
+  santaclara:{id:'santaclara',name:'CD Santa Clara',league:'LP',budget:35,stadium:'Estádio de São Miguel',city:'Ponta Delgada',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#CC0000'},
+  pacosdeferreira:{id:'pacosdeferreira',name:'Paços de Ferreira',league:'LP',budget:30,stadium:'Mata Real',city:'Paços de Ferreira',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#FFD700'},
+  galatasaray:{id:'galatasaray',name:'Galatasaray SK',league:'SL',budget:110,stadium:'NEF Stadyumu',city:'Istanbul',logo:'https://api.sofascore.app/api/v1/team/2682/image',color:'#CC0000'},
+  fenerbahce:{id:'fenerbahce',name:'Fenerbahçe SK',league:'SL',budget:120,stadium:'Şükrü Saracoğlu',city:'Istanbul',logo:'https://api.sofascore.app/api/v1/team/2681/image',color:'#003FA7'},
+  besiktas:{id:'besiktas',name:'Beşiktaş JK',league:'SL',budget:100,stadium:'Tüpraş Stadyumu',city:'Istanbul',logo:'https://api.sofascore.app/api/v1/team/2693/image',color:'#000000'},
+  trabzonspor:{id:'trabzonspor',name:'Trabzonspor',league:'SL',budget:75,stadium:'Papara Park',city:'Trabzon',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#800080'},
+  sivasspor:{id:'sivasspor',name:'Sivasspor',league:'SL',budget:50,stadium:'4 Eylül Stadyumu',city:'Sivas',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#CC0000'},
+  alanyaspor:{id:'alanyaspor',name:'Alanyaspor',league:'SL',budget:45,stadium:'Bahçeşehir Okulları',city:'Alanya',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#FF8000'},
+  kayserispor:{id:'kayserispor',name:'Kayserispor',league:'SL',budget:45,stadium:'Kadir Has Stadyumu',city:'Kayseri',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#CC0000'},
+  konyaspor:{id:'konyaspor',name:'Konyaspor',league:'SL',budget:45,stadium:'Büyükşehir Stadyumu',city:'Konya',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#00CC00'},
+  ankaragucu:{id:'ankaragucu',name:'Ankaragücü',league:'SL',budget:40,stadium:'Eryaman Stadyumu',city:'Ankara',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#FFD700'},
+  kasimpasa:{id:'kasimpasa',name:'Kasımpaşa SK',league:'SL',budget:50,stadium:'Recep Tayyip Erdoğan',city:'Istanbul',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#CC0000'},
+  antalyaspor:{id:'antalyaspor',name:'Antalyaspor',league:'SL',budget:45,stadium:'Antalya Stadyumu',city:'Antalya',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#CC0000'},
+  gaziantep:{id:'gaziantep',name:'Gaziantep FK',league:'SL',budget:45,stadium:'Kalyon Stadyumu',city:'Gaziantep',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#CC0000'},
+  hatayspor:{id:'hatayspor',name:'Hatayspor',league:'SL',budget:40,stadium:'Hatay Atatürk',city:'Hatay',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#CC0000'},
+  samsunspor:{id:'samsunspor',name:'Samsunspor',league:'SL',budget:40,stadium:'Yeni Samsun Stadyumu',city:'Samsun',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#CC0000'},
+  eyupspor:{id:'eyupspor',name:'Eyüpspor',league:'SL',budget:45,stadium:'Vadi İstanbul Park',city:'Istanbul',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#CC0000'},
+  caykurrizespor:{id:'caykurrizespor',name:'Çaykur Rizespor',league:'SL',budget:40,stadium:'Çaykur Didi Stadyumu',city:'Rize',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#00CC00'},
+  bodrum:{id:'bodrum',name:'Bodrum FK',league:'SL',budget:30,stadium:'Bodrum Stadyumu',city:'Bodrum',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#0000FF'},
+  alhilal:{id:'alhilal',name:'Al-Hilal SFC',league:'SPL',budget:300,stadium:'Al-Awwal Park',city:'Riyad',logo:'https://api.sofascore.app/api/v1/team/36569/image',color:'#0038A8'},
+  alnassr:{id:'alnassr',name:'Al-Nassr FC',league:'SPL',budget:250,stadium:'Al-Awwal Park',city:'Riyad',logo:'https://api.sofascore.app/api/v1/team/36568/image',color:'#F7DF00'},
+  alittihad:{id:'alittihad',name:'Al-Ittihad FC',league:'SPL',budget:200,stadium:'King Abdullah Sports City',city:'Djeddah',logo:'https://api.sofascore.app/api/v1/team/36571/image',color:'#FFD700'},
+  alahli:{id:'alahli',name:'Al-Ahli Saudi FC',league:'SPL',budget:180,stadium:'King Abdullah Sports City',city:'Djeddah',logo:'https://api.sofascore.app/api/v1/team/36572/image',color:'#009900'},
+  alshababfc:{id:'alshababfc',name:'Al-Shabab FC',league:'SPL',budget:85,stadium:'Prince Faisal bin Fahd',city:'Riyad',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#CC0000'},
+  altaawoun:{id:'altaawoun',name:"Al-Ta'awoun FC",league:'SPL',budget:75,stadium:'Prince Mohamed bin Fahd',city:'Buraydah',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#FFFF00'},
+  alriyadh:{id:'alriyadh',name:'Al-Riyadh SC',league:'SPL',budget:65,stadium:'Prince Faisal bin Fahd',city:'Riyad',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#008000'},
+  alfateh:{id:'alfateh',name:'Al-Fateh SC',league:'SPL',budget:70,stadium:'Prince Abdullah bin Jalawi',city:'Al-Ahsa',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#FFD700'},
+  damac:{id:'damac',name:'Damac FC',league:'SPL',budget:65,stadium:'Prince Sultan bin Fahd',city:'Khamis Mushait',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#000080'},
+  alqadsiah:{id:'alqadsiah',name:'Al-Qadsiah FC',league:'SPL',budget:80,stadium:'Prince Mohamed bin Fahd',city:'Al-Khobar',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#FFD700'},
+  alwehda:{id:'alwehda',name:'Al-Wehda FC',league:'SPL',budget:70,stadium:'King Abdulaziz Sports City',city:'Abha',logo:'https://api.sofascore.app/api/v1/team/9990/image',color:'#000080'},
+  alkhaleej:{id:'alkhaleej',name:'Al-Khaleej FC',league:'SPL',budget:60,stadium:'Prince Saud bin Jalawi',city:'Al-Qatif',logo:'https://api.sofascore.app/api/v1/team/9550/image',color:'#CC0000'},
+  alokhdood:{id:'alokhdood',name:'Al-Okhdood FC',league:'SPL',budget:60,stadium:'New Abha Stadium',city:'Abha',logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#009900'},
+  alnajma:{id:'alnajma',name:'Al-Najma SC',league:'SPL',budget:50,stadium:'Al-Ahsa',city:'Al-Ahsa',logo:'https://api.sofascore.app/api/v1/team/5945/image',color:'#FFD700'},
+  abuarish:{id:'abuarish',name:'Al-Fayha FC',league:'SPL',budget:60,stadium:"Al Majma'ah",city:"Ha'il",logo:'https://api.sofascore.app/api/v1/team/3833/image',color:'#009900'},
+};
+
+const PLAYERS=[
+  {id:1,n:'Courtois',p:'GK',o:90,age:31,nat:'🇧🇪',price:45,club:'realmadrid',goals:0,assists:0,apps:0,photo:'https://api.sofascore.app/api/v1/player/3769/image'},
+  {id:2,n:'Alisson',p:'GK',o:89,age:31,nat:'🇧🇷',price:42,club:'liverpool',goals:0,assists:0,apps:0,photo:'https://api.sofascore.app/api/v1/player/209096/image'},
+  {id:3,n:'Ederson',p:'GK',o:88,age:30,nat:'🇧🇷',price:40,club:'mancity',goals:0,assists:0,apps:0,photo:'https://api.sofascore.app/api/v1/player/237455/image'},
+  {id:4,n:'Ter Stegen',p:'GK',o:87,age:31,nat:'🇩🇪',price:38,club:'barca',goals:0,assists:0,apps:0,photo:'https://api.sofascore.app/api/v1/player/16/image'},
+  {id:5,n:'Donnarumma',p:'GK',o:88,age:25,nat:'🇮🇹',price:55,club:'psg',goals:0,assists:0,apps:0,photo:'https://api.sofascore.app/api/v1/player/355627/image'},
+  {id:6,n:'Oblak',p:'GK',o:87,age:31,nat:'🇸🇮',price:40,club:'atletico',goals:0,assists:0,apps:0,photo:'https://api.sofascore.app/api/v1/player/239037/image'},
+  {id:7,n:'Maignan',p:'GK',o:86,age:28,nat:'🇫🇷',price:35,club:'milan',goals:0,assists:0,apps:0,photo:'https://api.sofascore.app/api/v1/player/280889/image'},
+  {id:8,n:'Neuer',p:'GK',o:85,age:38,nat:'🇩🇪',price:15,club:'bayernmunich',goals:0,assists:0,apps:0,photo:''},
+  {id:9,n:'Onana',p:'GK',o:83,age:27,nat:'🇨🇲',price:24,club:'manutd',goals:0,assists:0,apps:0,photo:''},
+  {id:10,n:'Raya',p:'GK',o:84,age:28,nat:'🇪🇸',price:28,club:'arsenal',goals:0,assists:0,apps:0,photo:''},
+  {id:11,n:'Sommer',p:'GK',o:84,age:35,nat:'🇨🇭',price:12,club:'inter',goals:0,assists:0,apps:0,photo:''},
+  {id:12,n:'Vicario',p:'GK',o:83,age:27,nat:'🇮🇹',price:25,club:'spurs',goals:0,assists:0,apps:0,photo:''},
+  {id:13,n:'Mamardashvili',p:'GK',o:83,age:23,nat:'🇬🇪',price:35,club:'liverpool',goals:0,assists:0,apps:0,photo:''},
+  {id:14,n:'Flekken',p:'GK',o:82,age:30,nat:'🇩🇪',price:20,club:'brentford',goals:0,assists:0,apps:0,photo:''},
+  {id:15,n:'Gulácsi',p:'GK',o:82,age:34,nat:'🇭🇺',price:12,club:'leipzig',goals:0,assists:0,apps:0,photo:''},
+  {id:16,n:'Rúben Dias',p:'DEF',o:89,age:26,nat:'🇵🇹',price:75,club:'mancity',goals:2,assists:1,apps:0,photo:'https://api.sofascore.app/api/v1/player/829598/image'},
+  {id:17,n:'Van Dijk',p:'DEF',o:88,age:32,nat:'🇳🇱',price:50,club:'liverpool',goals:4,assists:1,apps:0,photo:'https://api.sofascore.app/api/v1/player/163119/image'},
+  {id:18,n:'Marquinhos',p:'DEF',o:87,age:29,nat:'🇧🇷',price:58,club:'psg',goals:3,assists:2,apps:0,photo:'https://api.sofascore.app/api/v1/player/230623/image'},
+  {id:19,n:'Militão',p:'DEF',o:87,age:26,nat:'🇧🇷',price:65,club:'realmadrid',goals:2,assists:0,apps:0,photo:''},
+  {id:20,n:'Hakimi',p:'DEF',o:86,age:25,nat:'🇲🇦',price:65,club:'psg',goals:5,assists:8,apps:0,photo:'https://api.sofascore.app/api/v1/player/864547/image'},
+  {id:21,n:'Cancelo',p:'DEF',o:85,age:29,nat:'🇵🇹',price:50,club:'barca',goals:3,assists:6,apps:0,photo:''},
+  {id:22,n:'T.Alexander-Arnold',p:'DEF',o:87,age:25,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:70,club:'liverpool',goals:3,assists:10,apps:0,photo:'https://api.sofascore.app/api/v1/player/348468/image'},
+  {id:23,n:'Robertson',p:'DEF',o:85,age:30,nat:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',price:40,club:'liverpool',goals:2,assists:7,apps:0,photo:''},
+  {id:24,n:'Bastoni',p:'DEF',o:86,age:24,nat:'🇮🇹',price:60,club:'inter',goals:4,assists:3,apps:0,photo:''},
+  {id:25,n:'Gvardiol',p:'DEF',o:86,age:22,nat:'🇭🇷',price:70,club:'mancity',goals:5,assists:3,apps:0,photo:''},
+  {id:26,n:'Araujo',p:'DEF',o:85,age:25,nat:'🇺🇾',price:60,club:'barca',goals:3,assists:0,apps:0,photo:''},
+  {id:27,n:'Kim Min-jae',p:'DEF',o:86,age:27,nat:'🇰🇷',price:55,club:'bayernmunich',goals:3,assists:1,apps:0,photo:''},
+  {id:28,n:'Koundé',p:'DEF',o:84,age:25,nat:'🇫🇷',price:55,club:'barca',goals:2,assists:2,apps:0,photo:''},
+  {id:29,n:'Skriniar',p:'DEF',o:85,age:29,nat:'🇸🇰',price:40,club:'psg',goals:2,assists:1,apps:0,photo:''},
+  {id:30,n:'Saliba',p:'DEF',o:87,age:23,nat:'🇫🇷',price:65,club:'arsenal',goals:3,assists:2,apps:0,photo:'https://api.sofascore.app/api/v1/player/933030/image'},
+  {id:31,n:'Gabriel',p:'DEF',o:86,age:26,nat:'🇧🇷',price:55,club:'arsenal',goals:8,assists:1,apps:0,photo:''},
+  {id:32,n:'White',p:'DEF',o:83,age:26,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:45,club:'arsenal',goals:1,assists:5,apps:0,photo:''},
+  {id:33,n:'Timber',p:'DEF',o:83,age:23,nat:'🇳🇱',price:45,club:'arsenal',goals:2,assists:3,apps:0,photo:''},
+  {id:34,n:'Calafiori',p:'DEF',o:83,age:22,nat:'🇮🇹',price:42,club:'arsenal',goals:2,assists:2,apps:0,photo:''},
+  {id:35,n:'Grimaldo',p:'DEF',o:84,age:28,nat:'🇪🇸',price:35,club:'leverkusen',goals:5,assists:9,apps:0,photo:''},
+  {id:36,n:'Tah',p:'DEF',o:83,age:28,nat:'🇩🇪',price:30,club:'leverkusen',goals:3,assists:1,apps:0,photo:''},
+  {id:37,n:'Upamecano',p:'DEF',o:84,age:25,nat:'🇫🇷',price:50,club:'bayernmunich',goals:1,assists:0,apps:0,photo:''},
+  {id:38,n:'Pavard',p:'DEF',o:83,age:28,nat:'🇫🇷',price:35,club:'inter',goals:3,assists:2,apps:0,photo:''},
+  {id:39,n:'De Ligt',p:'DEF',o:85,age:24,nat:'🇳🇱',price:50,club:'manutd',goals:2,assists:1,apps:0,photo:''},
+  {id:40,n:'Lisandro M.',p:'DEF',o:86,age:26,nat:'🇦🇷',price:60,club:'manutd',goals:3,assists:1,apps:0,photo:''},
+  {id:41,n:'Mazraoui',p:'DEF',o:82,age:26,nat:'🇲🇦',price:35,club:'manutd',goals:2,assists:4,apps:0,photo:''},
+  {id:42,n:'Tomori',p:'DEF',o:84,age:26,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:45,club:'milan',goals:2,assists:0,apps:0,photo:''},
+  {id:43,n:'Hernandez T.',p:'DEF',o:83,age:24,nat:'🇫🇷',price:42,club:'psg',goals:3,assists:5,apps:0,photo:''},
+  {id:44,n:'Nuno Mendes',p:'DEF',o:85,age:21,nat:'🇵🇹',price:55,club:'psg',goals:4,assists:7,apps:0,photo:''},
+  {id:45,n:'Alaba',p:'DEF',o:85,age:32,nat:'🇦🇹',price:30,club:'realmadrid',goals:2,assists:2,apps:0,photo:''},
+  {id:46,n:'Konsa',p:'DEF',o:83,age:26,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:40,club:'astonvilla',goals:4,assists:2,apps:0,photo:''},
+  {id:47,n:'Pedro Porro',p:'DEF',o:83,age:24,nat:'🇪🇸',price:38,club:'spurs',goals:4,assists:7,apps:0,photo:''},
+  {id:48,n:'Udogie',p:'DEF',o:82,age:21,nat:'🇮🇹',price:35,club:'spurs',goals:2,assists:4,apps:0,photo:''},
+  {id:49,n:'Diogo Dalot',p:'DEF',o:83,age:25,nat:'🇵🇹',price:38,club:'manutd',goals:3,assists:5,apps:0,photo:''},
+  {id:50,n:'Wan-Bissaka',p:'DEF',o:80,age:26,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:18,club:'westham',goals:0,assists:2,apps:0,photo:''},
+  {id:51,n:'De Bruyne',p:'MID',o:91,age:33,nat:'🇧🇪',price:90,club:'mancity',goals:8,assists:15,apps:0,photo:'https://api.sofascore.app/api/v1/player/70996/image'},
+  {id:52,n:'Bellingham',p:'MID',o:91,age:21,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:160,club:'realmadrid',goals:19,assists:10,apps:0,photo:'https://api.sofascore.app/api/v1/player/1002892/image'},
+  {id:53,n:'Pedri',p:'MID',o:88,age:22,nat:'🇪🇸',price:100,club:'barca',goals:8,assists:9,apps:0,photo:'https://api.sofascore.app/api/v1/player/933041/image'},
+  {id:54,n:'Foden',p:'MID',o:89,age:24,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:95,club:'mancity',goals:15,assists:8,apps:0,photo:'https://api.sofascore.app/api/v1/player/833259/image'},
+  {id:55,n:'Musiala',p:'MID',o:88,age:21,nat:'🇩🇪',price:120,club:'bayernmunich',goals:12,assists:10,apps:0,photo:'https://api.sofascore.app/api/v1/player/977988/image'},
+  {id:56,n:'Wirtz',p:'MID',o:88,age:21,nat:'🇩🇪',price:130,club:'leverkusen',goals:11,assists:11,apps:0,photo:'https://api.sofascore.app/api/v1/player/977987/image'},
+  {id:57,n:'Gavi',p:'MID',o:87,age:20,nat:'🇪🇸',price:95,club:'barca',goals:5,assists:8,apps:0,photo:''},
+  {id:58,n:'Kroos',p:'MID',o:88,age:34,nat:'🇩🇪',price:10,club:'realmadrid',goals:5,assists:12,apps:0,photo:''},
+  {id:59,n:'Modric',p:'MID',o:86,age:39,nat:'🇭🇷',price:5,club:'realmadrid',goals:4,assists:7,apps:0,photo:''},
+  {id:60,n:'Bernardo S.',p:'MID',o:87,age:30,nat:'🇵🇹',price:70,club:'mancity',goals:8,assists:7,apps:0,photo:''},
+  {id:61,n:'Barella',p:'MID',o:87,age:27,nat:'🇮🇹',price:75,club:'inter',goals:6,assists:9,apps:0,photo:''},
+  {id:62,n:'Camavinga',p:'MID',o:84,age:21,nat:'🇫🇷',price:75,club:'realmadrid',goals:4,assists:5,apps:0,photo:''},
+  {id:63,n:'Tchouaméni',p:'MID',o:84,age:24,nat:'🇫🇷',price:80,club:'realmadrid',goals:3,assists:4,apps:0,photo:''},
+  {id:64,n:'Rice',p:'MID',o:86,age:25,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:85,club:'arsenal',goals:7,assists:8,apps:0,photo:''},
+  {id:65,n:'Kimmich',p:'MID',o:87,age:29,nat:'🇩🇪',price:70,club:'bayernmunich',goals:5,assists:10,apps:0,photo:''},
+  {id:66,n:'Fernandes B.',p:'MID',o:87,age:29,nat:'🇵🇹',price:80,club:'manutd',goals:10,assists:8,apps:0,photo:''},
+  {id:67,n:'Calhanoglu',p:'MID',o:85,age:30,nat:'🇹🇷',price:45,club:'inter',goals:8,assists:11,apps:0,photo:''},
+  {id:68,n:'Szoboszlai',p:'MID',o:84,age:23,nat:'🇭🇺',price:65,club:'liverpool',goals:5,assists:6,apps:0,photo:''},
+  {id:69,n:'Gravenberch',p:'MID',o:84,age:22,nat:'🇳🇱',price:50,club:'liverpool',goals:3,assists:4,apps:0,photo:''},
+  {id:70,n:'Palmer C.',p:'MID',o:86,age:22,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:90,club:'chelsea',goals:22,assists:11,apps:0,photo:'https://api.sofascore.app/api/v1/player/1073869/image'},
+  {id:71,n:'Caicedo M.',p:'MID',o:83,age:22,nat:'🇪🇨',price:65,club:'chelsea',goals:2,assists:3,apps:0,photo:''},
+  {id:72,n:'Vitinha',p:'MID',o:84,age:24,nat:'🇵🇹',price:65,club:'psg',goals:4,assists:6,apps:0,photo:''},
+  {id:73,n:'Zaïre-Emery',p:'MID',o:83,age:18,nat:'🇫🇷',price:65,club:'psg',goals:5,assists:6,apps:0,photo:''},
+  {id:74,n:'Xhaka',p:'MID',o:83,age:32,nat:'🇨🇭',price:18,club:'leverkusen',goals:4,assists:8,apps:0,photo:''},
+  {id:75,n:'Gündogan',p:'MID',o:86,age:33,nat:'🇩🇪',price:15,club:'barca',goals:5,assists:7,apps:0,photo:''},
+  {id:76,n:'Zielinski',p:'MID',o:83,age:30,nat:'🇵🇱',price:18,club:'inter',goals:4,assists:6,apps:0,photo:''},
+  {id:77,n:'Odegaard',p:'MID',o:88,age:25,nat:'🇳🇴',price:85,club:'arsenal',goals:8,assists:10,apps:0,photo:'https://api.sofascore.app/api/v1/player/733760/image'},
+  {id:78,n:'Havertz',p:'MID',o:83,age:25,nat:'🇩🇪',price:45,club:'arsenal',goals:13,assists:6,apps:0,photo:''},
+  {id:79,n:'Tonali',p:'MID',o:84,age:24,nat:'🇮🇹',price:60,club:'newcastle',goals:3,assists:4,apps:0,photo:''},
+  {id:80,n:'Goretzka',p:'MID',o:84,age:30,nat:'🇩🇪',price:38,club:'bayernmunich',goals:6,assists:5,apps:0,photo:''},
+  {id:81,n:'Kovacic',p:'MID',o:83,age:30,nat:'🇭🇷',price:28,club:'mancity',goals:3,assists:4,apps:0,photo:''},
+  {id:82,n:'Eriksen',p:'MID',o:83,age:32,nat:'🇩🇰',price:12,club:'manutd',goals:3,assists:6,apps:0,photo:''},
+  {id:83,n:'Fabian R.',p:'MID',o:83,age:28,nat:'🇪🇸',price:40,club:'psg',goals:3,assists:5,apps:0,photo:''},
+  {id:84,n:'Trossard',p:'MID',o:83,age:29,nat:'🇧🇪',price:28,club:'arsenal',goals:8,assists:5,apps:0,photo:''},
+  {id:85,n:'Merino M.',p:'MID',o:83,age:28,nat:'🇪🇸',price:38,club:'arsenal',goals:4,assists:5,apps:0,photo:''},
+  {id:86,n:'Ruiz F.',p:'MID',o:83,age:22,nat:'🇪🇸',price:60,club:'psg',goals:3,assists:5,apps:0,photo:''},
+  {id:87,n:'Mbappé',p:'ATT',o:92,age:25,nat:'🇫🇷',price:200,club:'realmadrid',goals:30,assists:8,apps:0,photo:'https://api.sofascore.app/api/v1/player/348488/image'},
+  {id:88,n:'Haaland',p:'ATT',o:92,age:24,nat:'🇳🇴',price:190,club:'mancity',goals:27,assists:5,apps:0,photo:'https://api.sofascore.app/api/v1/player/1010895/image'},
+  {id:89,n:'Vinicius Jr',p:'ATT',o:90,age:24,nat:'🇧🇷',price:170,club:'realmadrid',goals:24,assists:9,apps:0,photo:'https://api.sofascore.app/api/v1/player/864545/image'},
+  {id:90,n:'Salah',p:'ATT',o:91,age:32,nat:'🇪🇬',price:70,club:'liverpool',goals:28,assists:12,apps:0,photo:''},
+  {id:91,n:'Lewandowski',p:'ATT',o:89,age:36,nat:'🇵🇱',price:20,club:'barca',goals:25,assists:6,apps:0,photo:''},
+  {id:92,n:'Kane',p:'ATT',o:90,age:31,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:85,club:'bayernmunich',goals:36,assists:8,apps:0,photo:'https://api.sofascore.app/api/v1/player/229519/image'},
+  {id:93,n:'Lautaro M.',p:'ATT',o:88,age:26,nat:'🇦🇷',price:95,club:'inter',goals:24,assists:6,apps:0,photo:''},
+  {id:94,n:'Osimhen',p:'ATT',o:88,age:25,nat:'🇳🇬',price:120,club:'galatasaray',goals:25,assists:4,apps:0,photo:''},
+  {id:95,n:'Saka',p:'ATT',o:87,age:23,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:100,club:'arsenal',goals:16,assists:11,apps:0,photo:'https://api.sofascore.app/api/v1/player/886622/image'},
+  {id:96,n:'Yamal',p:'ATT',o:87,age:17,nat:'🇪🇸',price:150,club:'barca',goals:15,assists:10,apps:0,photo:'https://api.sofascore.app/api/v1/player/1228808/image'},
+  {id:97,n:'Son H.',p:'ATT',o:87,age:32,nat:'🇰🇷',price:50,club:'spurs',goals:17,assists:10,apps:0,photo:''},
+  {id:98,n:'Griezmann',p:'ATT',o:85,age:33,nat:'🇫🇷',price:28,club:'atletico',goals:16,assists:8,apps:0,photo:''},
+  {id:99,n:'Dembélé',p:'ATT',o:85,age:27,nat:'🇫🇷',price:65,club:'psg',goals:12,assists:9,apps:0,photo:''},
+  {id:100,n:'Rashford',p:'ATT',o:84,age:27,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:55,club:'manutd',goals:7,assists:5,apps:0,photo:''},
+  {id:101,n:'Nunez D.',p:'ATT',o:85,age:25,nat:'🇺🇾',price:72,club:'liverpool',goals:18,assists:5,apps:0,photo:''},
+  {id:102,n:'Diaz L.',p:'ATT',o:84,age:27,nat:'🇨🇴',price:55,club:'liverpool',goals:13,assists:5,apps:0,photo:''},
+  {id:103,n:'Thuram M.',p:'ATT',o:84,age:27,nat:'🇫🇷',price:55,club:'inter',goals:13,assists:4,apps:0,photo:''},
+  {id:104,n:'Pulisic',p:'ATT',o:82,age:26,nat:'🇺🇸',price:30,club:'milan',goals:12,assists:7,apps:0,photo:''},
+  {id:105,n:'Watkins O.',p:'ATT',o:84,age:28,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:55,club:'astonvilla',goals:19,assists:8,apps:0,photo:''},
+  {id:106,n:'Isak A.',p:'ATT',o:85,age:25,nat:'🇸🇪',price:80,club:'newcastle',goals:21,assists:5,apps:0,photo:''},
+  {id:107,n:'Gordon A.',p:'ATT',o:83,age:23,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:55,club:'newcastle',goals:11,assists:9,apps:0,photo:''},
+  {id:108,n:'Gyökeres V.',p:'ATT',o:87,age:26,nat:'🇸🇪',price:85,club:'sporting',goals:44,assists:10,apps:0,photo:''},
+  {id:109,n:'Jackson N.',p:'ATT',o:83,age:23,nat:'🇸🇳',price:48,club:'chelsea',goals:14,assists:4,apps:0,photo:''},
+  {id:110,n:'Joao Felix',p:'ATT',o:84,age:24,nat:'🇵🇹',price:40,club:'chelsea',goals:8,assists:5,apps:0,photo:''},
+  {id:111,n:'Openda L.',p:'ATT',o:84,age:24,nat:'🇧🇪',price:58,club:'leipzig',goals:24,assists:6,apps:0,photo:''},
+  {id:112,n:'Sesko B.',p:'ATT',o:83,age:21,nat:'🇸🇮',price:60,club:'leipzig',goals:18,assists:4,apps:0,photo:''},
+  {id:113,n:'Boniface V.',p:'ATT',o:83,age:23,nat:'🇳🇬',price:52,club:'leverkusen',goals:12,assists:5,apps:0,photo:''},
+  {id:114,n:'Gnabry',p:'ATT',o:83,age:29,nat:'🇩🇪',price:38,club:'bayernmunich',goals:8,assists:5,apps:0,photo:''},
+  {id:115,n:'Müller T.',p:'ATT',o:83,age:35,nat:'🇩🇪',price:8,club:'bayernmunich',goals:8,assists:12,apps:0,photo:''},
+  {id:116,n:'Benzema',p:'ATT',o:88,age:36,nat:'🇫🇷',price:12,club:'alhilal',goals:16,assists:6,apps:0,photo:''},
+  {id:117,n:'Neymar',p:'ATT',o:85,age:32,nat:'🇧🇷',price:30,club:'alhilal',goals:5,assists:8,apps:0,photo:''},
+  {id:118,n:'Sancho J.',p:'ATT',o:82,age:24,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:35,club:'manutd',goals:6,assists:4,apps:0,photo:''},
+  {id:119,n:'Taremi M.',p:'ATT',o:82,age:32,nat:'🇮🇷',price:18,club:'inter',goals:10,assists:5,apps:0,photo:''},
+  {id:120,n:'Vardy J.',p:'ATT',o:78,age:37,nat:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',price:5,club:'leicester',goals:8,assists:2,apps:0,photo:''},
+];
+
+// Joueurs générés
+const FN=['Lucas','Marc','Aaron','Diego','Carlos','Pedro','Kevin','James','Ryan','Luca','David','Jorge','Omar','Yusuf','Ali','Ibrahim','Moussa','Kwame','Samuel','Victor','Karim','Theo','Hugo','Antoine','Florian','Maxime','Romain','Adrien','Paul','Matteo','Lorenzo','Federico','Nicolo','Goncalo','Bernardo','Ruben','Diogo','Joao','Andreas','Thomas','Leon','Kai','Julian','Raphael','Nicolas','Adama','Cheick','Mamadou','Ismail','Cheikhou'];
+const LN=['Martin','Silva','Torres','Müller','Rossi','Santos','García','Wilson','Bianchi','Diallo','Koné','Traoré','Mbaye','Fernandez','Hernandez','Rodriguez','Martinez','Gonzalez','Lopez','Perez','Costa','Sousa','Ferreira','Oliveira','Pereira','Marques','Ribeiro','Lopes','Alves'];
+const NATS=['🇫🇷','🇧🇷','🇦🇷','🇩🇪','🇪🇸','🇵🇹','🇮🇹','🇳🇱','🇧🇪','🇲🇦','🇸🇳','🇨🇮','🇬🇭','🇨🇲','🇳🇬','🇺🇾','🇭🇷','🇵🇱','🇬🇷','🇹🇷','🇨🇴','🇦🇹','🇨🇿','🇸🇰','🇰🇷','🇯🇵','🇲🇽','🇺🇸','🇸🇪','🇳🇴','🇩🇰','🇨🇭'];
+const CIDS=Object.keys(CLUBS);
+const PW=['GK','DEF','DEF','DEF','DEF','MID','MID','MID','ATT','ATT','ATT'];
+for(let i=121;i<=600;i++){
+  const p=PW[Math.floor(Math.random()*PW.length)];
+  const o=68+Math.floor(Math.random()*14);
+  const pr=Math.max(3,Math.floor(o*.9-55+Math.random()*20));
+  PLAYERS.push({id:i,n:FN[Math.floor(Math.random()*FN.length)]+' '+LN[Math.floor(Math.random()*LN.length)],p,o,age:17+Math.floor(Math.random()*18),nat:NATS[Math.floor(Math.random()*NATS.length)],price:pr,club:CIDS[Math.floor(Math.random()*CIDS.length)],goals:Math.floor(Math.random()*(p==='ATT'?18:p==='MID'?7:3)),assists:Math.floor(Math.random()*(p==='MID'?9:5)),apps:Math.floor(Math.random()*38),photo:''});
+}
+
+const FORMATIONS={
+  '4-3-3':[{p:'GK',x:50,y:88},{p:'DEF',x:15,y:72},{p:'DEF',x:37,y:72},{p:'DEF',x:63,y:72},{p:'DEF',x:85,y:72},{p:'MID',x:22,y:52},{p:'MID',x:50,y:50},{p:'MID',x:78,y:52},{p:'ATT',x:18,y:28},{p:'ATT',x:50,y:22},{p:'ATT',x:82,y:28}],
+  '4-4-2':[{p:'GK',x:50,y:88},{p:'DEF',x:15,y:72},{p:'DEF',x:37,y:72},{p:'DEF',x:63,y:72},{p:'DEF',x:85,y:72},{p:'MID',x:15,y:52},{p:'MID',x:37,y:52},{p:'MID',x:63,y:52},{p:'MID',x:85,y:52},{p:'ATT',x:35,y:26},{p:'ATT',x:65,y:26}],
+  '4-2-3-1':[{p:'GK',x:50,y:88},{p:'DEF',x:15,y:72},{p:'DEF',x:37,y:72},{p:'DEF',x:63,y:72},{p:'DEF',x:85,y:72},{p:'MID',x:33,y:60},{p:'MID',x:67,y:60},{p:'MID',x:18,y:40},{p:'MID',x:50,y:37},{p:'MID',x:82,y:40},{p:'ATT',x:50,y:20}],
+  '3-5-2':[{p:'GK',x:50,y:88},{p:'DEF',x:25,y:72},{p:'DEF',x:50,y:72},{p:'DEF',x:75,y:72},{p:'MID',x:10,y:52},{p:'MID',x:30,y:52},{p:'MID',x:50,y:50},{p:'MID',x:70,y:52},{p:'MID',x:90,y:52},{p:'ATT',x:35,y:26},{p:'ATT',x:65,y:26}],
+  '5-3-2':[{p:'GK',x:50,y:88},{p:'DEF',x:10,y:72},{p:'DEF',x:28,y:72},{p:'DEF',x:50,y:72},{p:'DEF',x:72,y:72},{p:'DEF',x:90,y:72},{p:'MID',x:25,y:52},{p:'MID',x:50,y:50},{p:'MID',x:75,y:52},{p:'ATT',x:35,y:26},{p:'ATT',x:65,y:26}],
+  '4-1-4-1':[{p:'GK',x:50,y:88},{p:'DEF',x:15,y:72},{p:'DEF',x:37,y:72},{p:'DEF',x:63,y:72},{p:'DEF',x:85,y:72},{p:'MID',x:50,y:60},{p:'MID',x:12,y:44},{p:'MID',x:35,y:44},{p:'MID',x:65,y:44},{p:'MID',x:88,y:44},{p:'ATT',x:50,y:22}],
+};
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+const S={myClub:null,myBudget:0,mySquad:[],myXI:[],fm:'4-3-3',table:[],results:[],transfers:[],stats:{w:0,d:0,l:0,g:0,c:0,spent:0,earned:0},season:'2024/25',curLg:'PL',oppLg:'PL',lpTab:'all',lpF:'all',sqF:'all',buyF:'all',sellF:'all'};
+let selOpp=null;
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+const ovrC=o=>o>=88?'oe':o>=83?'og':o>=78?'ob':'oa';
+const ovrH=o=>o>=88?'#f59e0b':o>=83?'#22c55e':o>=78?'#3b82f6':'#5a6e5a';
+const eIco=p=>p==='GK'?'🧤':p==='DEF'?'🛡️':p==='MID'?'⚙️':'⚡';
+const fmt=n=>n+'M€';
+const clubOvr=id=>{const pl=PLAYERS.filter(p=>p.club===id);return pl.length?Math.round(pl.reduce((s,p)=>s+p.o,0)/pl.length):75;};
+const squadOvr=()=>S.mySquad.length?Math.round(S.mySquad.reduce((s,p)=>s+p.o,0)/S.mySquad.length):0;
+const xiOvr=()=>{const xi=S.myXI.map(x=>S.mySquad.find(p=>p.id===x.pid)).filter(Boolean);return xi.length?Math.round(xi.reduce((s,p)=>s+p.o,0)/xi.length):0;};
+
+function imgW(src,cls,fb){
+  return src?`<img class="${cls}" src="${src}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="${fb}" style="display:none">${eIco('MID')}</div>`:`<div class="${fb}">${eIco('MID')}</div>`;
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>document.getElementById('sptxt').textContent='Chargement clubs...',400);
+  setTimeout(()=>document.getElementById('sptxt').textContent=PLAYERS.length+' joueurs chargés ✓',900);
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('fade');
+    setTimeout(()=>{document.getElementById('splash').style.display='none';document.getElementById('app').classList.remove('hidden');},500);
+  },1700);
+  renderLF();renderCG();renderLGTabs();renderOLTabs();
+});
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+const TITLES={dashboard:'Dashboard',club:'Choisir un club',lineup:'Composition',squad:'Effectif',transfers:'Transferts',match:'Match',league:'Classement',results:'Résultats'};
+
+function goPage(id,btn){
+  if(id!=='club'&&id!=='dashboard'&&!S.myClub){notify('⚠️ Sélectionne d\'abord un club !','error');goPage('club',null);return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nv').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('tbpt').textContent=TITLES[id]||id;
+  if(btn)btn.classList.add('active');
+  else{const b=document.querySelector(`[data-page="${id}"]`);if(b)b.classList.add('active');}
+  if(id==='lineup'){renderField();renderLpList();}
+  if(id==='squad'){renderSQ();}
+  if(id==='transfers'){renderTP();}
+  if(id==='match'){renderOList();updateArena();}
+  if(id==='league'){renderLGTable();}
+  if(id==='results'){renderResults();}
+}
+function toggleSB(){document.getElementById('sidebar').classList.toggle('sb-open');}
+
+// ══════════════════════════════════════════
+//  CLUB
+// ══════════════════════════════════════════
+function renderLF(){
+  const w=document.getElementById('lfwrap');
+  w.innerHTML='<button class="lfb active" onclick="filtLG(\'all\',this)">🌍 Toutes</button>'+
+    Object.values(LEAGUES).map(l=>`<button class="lfb" onclick="filtLG('${l.id}',this)">${l.country} ${l.name}</button>`).join('');
+}
+function filtLG(id,btn){
+  S.curLg=id;
+  document.querySelectorAll('.lfb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCG();
+}
+function renderCG(){
+  const g=document.getElementById('cgrid');
+  const clubs=Object.values(CLUBS).filter(c=>S.curLg==='all'||c.league===S.curLg);
+  g.innerHTML=clubs.map(c=>{
+    const ovr=clubOvr(c.id);
+    return`<div class="cc ${S.myClub?.id===c.id?'sel':''}" style="--card-color:${c.color}" onclick="selClub('${c.id}')">
+      <div class="cc-lw">
+        <img class="cc-logo" src="${c.logo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div class="cc-fb" style="display:none">⚽</div>
+      </div>
+      <div class="cc-n">${c.name}</div>
+      <div class="cc-l">${LEAGUES[c.league]?.country} ${LEAGUES[c.league]?.name}</div>
+      <div class="cc-b">💰 ${c.budget}M€</div>
+      <div class="cc-o">⭐ OVR ${ovr}</div>
+    </div>`;
+  }).join('');
+}
+function selClub(id){
+  const club=CLUBS[id];if(!club)return;
+  S.myClub=club;S.myBudget=club.budget;
+  S.mySquad=PLAYERS.filter(p=>p.club===id).map(p=>({...p}));
+  if(S.mySquad.length<18){
+    const free=PLAYERS.filter(p=>!Object.keys(CLUBS).includes(p.club)).sort(()=>Math.random()-.5).slice(0,20-S.mySquad.length).map(p=>({...p}));
+    S.mySquad=[...S.mySquad,...free];
+  }
+  S.myXI=[];S.results=[];S.transfers=[];S.stats={w:0,d:0,l:0,g:0,c:0,spent:0,earned:0};
+  S.table=initTable(club.league);
+  for(let i=0;i<6;i++)S.table=simRound(S.table);
+  if(!S.table.find(r=>r.club.id===id))S.table.push({club,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+  autoFill();updateSB();updateTB();renderCG();renderDash();
+  notify(`${club.name} sélectionné ! 💰 ${club.budget}M€`,'success');
+  setTimeout(()=>goPage('dashboard',null),600);
+}
+
+// ══════════════════════════════════════════
+//  SIDEBAR / TOPBAR
+// ══════════════════════════════════════════
+function updateSB(){
+  if(!S.myClub)return;
+  const c=S.myClub;
+  document.getElementById('sbname').textContent=c.name;
+  document.getElementById('sblg').textContent=LEAGUES[c.league]?.name||'';
+  document.getElementById('sbseason').textContent='Saison '+S.season;
+  const logo=document.getElementById('sblogo');
+  logo.src=c.logo;logo.style.display='block';
+  document.getElementById('sbfb').style.display='none';
+  logo.onerror=()=>{logo.style.display='none';document.getElementById('sbfb').style.display='flex';};
+  document.getElementById('sqbud').textContent=S.myBudget+'M€';
+  document.getElementById('sqovr').textContent=squadOvr()||'—';
+  document.getElementById('sqpl').textContent=S.mySquad.length;
+}
+function updateTB(){
+  if(!S.myClub)return;
+  document.getElementById('tbbud').textContent=S.myBudget+'M€';
+  document.getElementById('tbseason').textContent=S.season;
+  document.getElementById('tbrec').textContent=`${S.stats.w}V ${S.stats.d}N ${S.stats.l}D`;
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDash(){
+  if(!S.myClub)return;
+  const c=S.myClub;
+  document.getElementById('dtitle').textContent=c.name;
+  document.getElementById('dsub').textContent=`${LEAGUES[c.league]?.name} · ${c.stadium} · ${c.city}`;
+  const logo=document.getElementById('dlogo');
+  logo.src=c.logo;logo.style.display='block';
+  document.getElementById('dfb').style.display='none';
+  logo.onerror=()=>{logo.style.display='none';document.getElementById('dfb').style.display='flex';};
+  document.querySelector('.hero .btn').textContent='📋 Voir la compo';
+  document.querySelector('.hero .btn').onclick=()=>goPage('lineup',null);
+  document.getElementById('dgrid').style.display='grid';
+  document.getElementById('dcw').textContent=S.stats.w;
+  document.getElementById('dcd').textContent=S.stats.d;
+  document.getElementById('dcl').textContent=S.stats.l;
+  document.getElementById('dcg').textContent=S.stats.g;
+  document.getElementById('dcs').textContent=S.stats.spent+'M€';
+  document.getElementById('dce').textContent=S.stats.earned+'M€';
+  document.getElementById('drtt').style.display='block';
+  const dr=document.getElementById('dres');
+  if(!S.results.length){dr.innerHTML='<div class="empty">Aucun match joué</div>';return;}
+  dr.innerHTML=S.results.slice(0,5).map(r=>`
+    <div class="mhi">
+      <div class="mht">
+        <img class="mhtl" src="${r.my.logo}" onerror="this.style.display='none'"/>
+        <strong>${r.my.name}</strong>
+        <span style="color:var(--muted);font-size:.72rem">vs</span>
+        <img class="mhtl" src="${r.opp.logo}" onerror="this.style.display='none'"/>
+        <strong>${r.opp.name}</strong>
+      </div>
+      <span class="mhsc">${r.myG} - ${r.oppG}</span>
+      <span class="mhres ${r.type}">${r.res}</span>
+      <span class="mhdate">${r.date}</span>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  LINEUP
+// ══════════════════════════════════════════
+function renderField(){
+  if(!S.myClub)return;
+  const slots=document.getElementById('fslots');
+  slots.innerHTML='';
+  const fm=FORMATIONS[S.fm];
+  fm.forEach((slot,i)=>{
+    const xi=S.myXI.find(x=>x.si===i);
+    const player=xi?S.mySquad.find(p=>p.id===xi.pid):null;
+    const div=document.createElement('div');
+    div.className='fsl';
+    div.style.left=slot.x+'%';
+    div.style.top=slot.y+'%';
+    if(player){
+      const oh=ovrH(player.o);
+      div.innerHTML=`
+        <div class="fsa" onclick="rmXI(${i})">
+          ${player.photo?`<img src="${player.photo}" onerror="this.style.display='none'"/>`:eIco(player.p)}
+          <span class="fovr" style="background:${oh}">${player.o}</span>
+          <span class="fpos">${slot.p}</span>
+        </div>
+        <div class="fsn">${player.n.split(' ').pop()}</div>`;
+    }else{
+      div.innerHTML=`<div class="fsa emp"><span style="font-size:.7rem;color:rgba(255,255,255,.3)">${slot.p}</span></div><div class="fsn" style="color:rgba(255,255,255,.2)">—</div>`;
+      div.onclick=()=>notify(`Place un joueur en ${slot.p}`,'info');
+    }
+    div.addEventListener('dragover',e=>{e.preventDefault();div.querySelector('.fsa').style.boxShadow='0 0 12px var(--gold)';});
+    div.addEventListener('dragleave',()=>{div.querySelector('.fsa').style.boxShadow='';});
+    div.addEventListener('drop',e=>{e.preventDefault();div.querySelector('.fsa').style.boxShadow='';assignSlot(i,parseInt(e.dataTransfer.getData('text/plain')));});
+    slots.appendChild(div);
+  });
+  const el=document.getElementById('xic');if(el)el.textContent=S.myXI.length+'/11';
+}
+function autoFill(){
+  S.myXI=[];
+  const fm=FORMATIONS[S.fm],used=[];
+  fm.forEach((slot,i)=>{
+    const best=S.mySquad.filter(p=>p.p===slot.p&&!used.includes(p.id)).sort((a,b)=>b.o-a.o)[0];
+    if(best){S.myXI.push({si:i,pid:best.id});used.push(best.id);}
+  });
+  renderField();renderLpList();const el=document.getElementById('xic');if(el)el.textContent=S.myXI.length+'/11';updateSB();
+}
+function clearXI(){S.myXI=[];renderField();renderLpList();const el=document.getElementById('xic');if(el)el.textContent='0/11';}
+function changeFm(){S.fm=document.getElementById('fsel').value;clearXI();autoFill();}
+function rmXI(si){S.myXI=S.myXI.filter(x=>x.si!==si);renderField();renderLpList();const el=document.getElementById('xic');if(el)el.textContent=S.myXI.length+'/11';}
+function assignSlot(si,pid){S.myXI=S.myXI.filter(x=>x.pid!==pid);S.myXI=S.myXI.filter(x=>x.si!==si);S.myXI.push({si,pid});renderField();renderLpList();const el=document.getElementById('xic');if(el)el.textContent=S.myXI.length+'/11';}
+function addToXI(pid){
+  const player=S.mySquad.find(p=>p.id===pid);if(!player)return;
+  if(S.myXI.find(x=>x.pid===pid)){S.myXI=S.myXI.filter(x=>x.pid!==pid);renderField();renderLpList();const el=document.getElementById('xic');if(el)el.textContent=S.myXI.length+'/11';return;}
+  if(S.myXI.length>=11){notify('❌ 11 titulaires max !','error');return;}
+  const fm=FORMATIONS[S.fm];
+  let si=fm.findIndex((s,i)=>s.p===player.p&&!S.myXI.find(x=>x.si===i));
+  if(si<0)si=fm.findIndex((s,i)=>!S.myXI.find(x=>x.si===i));
+  if(si<0){notify('❌ Terrain complet !','error');return;}
+  S.myXI.push({si,pid});renderField();renderLpList();const el=document.getElementById('xic');if(el)el.textContent=S.myXI.length+'/11';
+}
+function setLT(tab,btn){S.lpTab=tab;document.querySelectorAll('.lpstab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderLpList();}
+function setLF(f,btn){S.lpF=f;document.querySelectorAll('.lpsf .fp').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderLpList();}
+function renderLpList(){
+  const list=document.getElementById('lpsl');if(!list)return;
+  let pl=[...S.mySquad].sort((a,b)=>{const o={GK:0,DEF:1,MID:2,ATT:3};return o[a.p]-o[b.p]||b.o-a.o;});
+  if(S.lpF!=='all')pl=pl.filter(p=>p.p===S.lpF);
+  if(S.lpTab==='xi')pl=pl.filter(p=>S.myXI.find(x=>x.pid===p.id));
+  if(S.lpTab==='bench')pl=pl.filter(p=>!S.myXI.find(x=>x.pid===p.id));
+  list.innerHTML=pl.map(p=>{
+    const inXI=!!S.myXI.find(x=>x.pid===p.id);
+    return`<div class="lpi ${inXI?'xi':''}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${p.id}')" onclick="addToXI(${p.id})" oncontextmenu="event.preventDefault();openMod(${p.id})">
+      <div class="lpph">
+        ${p.photo?`<img class="lpphoto" src="${p.photo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>`:''}<div class="lpfb" ${p.photo?'style="display:none"':''}>${eIco(p.p)}</div>
+      </div>
+      <div class="lpin"><div class="lpn">${p.nat} ${p.n}</div><div class="lpsub"><span class="pb ${p.p}">${p.p}</span> · ${p.age}ans</div></div>
+      <span class="lpovr ${ovrC(p.o)}">${p.o}</span>
+      <span style="color:${inXI?'var(--accent)':'var(--muted)'};">${inXI?'▶':'—'}</span>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  SQUAD
+// ══════════════════════════════════════════
+function setSQF(f,btn){S.sqF=f;document.querySelectorAll('.sqf .fp').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderSQ();}
+function renderSQ(){
+  const q=(document.getElementById('sqsearch')?.value||'').toLowerCase();
+  const tbody=document.getElementById('sqbody');if(!tbody)return;
+  let pl=[...S.mySquad].sort((a,b)=>{const o={GK:0,DEF:1,MID:2,ATT:3};return o[a.p]-o[b.p]||b.o-a.o;});
+  if(S.sqF!=='all')pl=pl.filter(p=>p.p===S.sqF);
+  if(q)pl=pl.filter(p=>p.n.toLowerCase().includes(q));
+  document.getElementById('sqlbl').textContent=`${pl.length} joueurs — ${S.myClub?.name}`;
+  tbody.innerHTML=pl.map((p,i)=>{
+    const inXI=!!S.myXI.find(x=>x.pid===p.id);
+    return`<tr onclick="openMod(${p.id})">
+      <td style="color:var(--muted)">${i+1}</td>
+      <td><div class="stp">
+        <div class="stpw">${p.photo?`<img class="stphoto" src="${p.photo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>`:''}<div class="stfb" ${p.photo?'style="display:none"':''}>${eIco(p.p)}</div></div>
+        <div><div style="font-weight:600">${p.n}</div><div style="font-size:.65rem;color:var(--muted)">${p.nat}</div></div>
+      </div></td>
+      <td><span class="pb ${p.p}">${p.p}</span></td>
+      <td><span class="${ovrC(p.o)}" style="font-weight:800">${p.o}</span></td>
+      <td>${p.age}</td><td>${p.goals}</td><td>${p.assists}</td><td>${p.apps}</td>
+      <td style="color:var(--accent)">${p.price}M€</td>
+      <td><span class="stb ${inXI?'bsti':'bstb'}">${inXI?'▶ Titulaire':'Banc'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  TRANSFERS
+// ══════════════════════════════════════════
+function renderTP(){
+  document.getElementById('tbud').textContent=S.myBudget+'M€';
+  const pct=Math.min((S.myBudget/(S.myClub?.budget||1))*100,100);
+  document.getElementById('bfill').style.width=pct+'%';
+  renderBuy();renderSell();renderTH();
+}
+function setBF(f,btn){S.buyF=f;document.querySelectorAll('#page-transfers .tpfil:first-of-type .fp').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderBuy();}
+function setSF(f,btn){S.sellF=f;document.querySelectorAll('#page-transfers .tpfil:last-of-type .fp').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderSell();}
+function renderBuy(){
+  const q=(document.getElementById('buysrch')?.value||'').toLowerCase();
+  const myIds=S.mySquad.map(p=>p.id);
+  let pool=PLAYERS.filter(p=>!myIds.includes(p.id));
+  if(['GK','DEF','MID','ATT'].includes(S.buyF))pool=pool.filter(p=>p.p===S.buyF);
+  else if(S.buyF==='cheap')pool=pool.filter(p=>p.price<30);
+  else if(S.buyF==='elite')pool=pool.filter(p=>p.o>=88);
+  if(q)pool=pool.filter(p=>p.n.toLowerCase().includes(q));
+  pool=pool.sort((a,b)=>b.o-a.o).slice(0,80);
+  document.getElementById('buycnt').textContent=pool.length+' joueurs';
+  const list=document.getElementById('buylist');
+  if(!pool.length){list.innerHTML='<div class="empty">Aucun joueur</div>';return;}
+  list.innerHTML=pool.map(p=>{
+    const can=S.myBudget>=p.price;
+    return`<div class="ti" onclick="openMod(${p.id})">
+      <div class="tipw">${p.photo?`<img class="tiphoto" src="${p.photo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>`:''}<div class="tifb" ${p.photo?'style="display:none"':''}>${eIco(p.p)}</div></div>
+      <div class="tiin"><div class="tin">${p.nat} ${p.n}</div><div class="tid"><span class="pb ${p.p}">${p.p}</span> · ${p.age}ans · ${CLUBS[p.club]?.name||'Libre'}</div></div>
+      <span class="tiovr ${ovrC(p.o)}">${p.o}</span>
+      <span class="tiprice">${p.price}M€</span>
+      <button class="tibtn buy" onclick="event.stopPropagation();buyP(${p.id})" ${!can?'disabled':''}>${can?'Acheter':'❌'}</button>
+    </div>`;
+  }).join('');
+}
+function renderSell(){
+  const q=(document.getElementById('sellsrch')?.value||'').toLowerCase();
+  let pl=[...S.mySquad];
+  if(S.sellF!=='all')pl=pl.filter(p=>p.p===S.sellF);
+  if(q)pl=pl.filter(p=>p.n.toLowerCase().includes(q));
+  pl=pl.sort((a,b)=>b.o-a.o);
+  document.getElementById('sellcnt').textContent=pl.length+' joueurs';
+  const list=document.getElementById('selllist');
+  if(!pl.length){list.innerHTML='<div class="empty">Effectif vide</div>';return;}
+  list.innerHTML=pl.map(p=>{
+    const sv=Math.round(p.price*.75);
+    return`<div class="ti" onclick="openMod(${p.id})">
+      <div class="tipw">${p.photo?`<img class="tiphoto" src="${p.photo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>`:''}<div class="tifb" ${p.photo?'style="display:none"':''}>${eIco(p.p)}</div></div>
+      <div class="tiin"><div class="tin">${p.nat} ${p.n}</div><div class="tid"><span class="pb ${p.p}">${p.p}</span> · ${p.age}ans</div></div>
+      <span class="tiovr ${ovrC(p.o)}">${p.o}</span>
+      <span class="tiprice" style="color:var(--red)">+${sv}M€</span>
+      <button class="tibtn sell" onclick="event.stopPropagation();sellP(${p.id})">Vendre</button>
+    </div>`;
+  }).join('');
+}
+function buyP(id){
+  const p=PLAYERS.find(x=>x.id===id);if(!p)return;
+  if(S.myBudget<p.price){notify('❌ Budget insuffisant !','error');return;}
+  S.myBudget-=p.price;S.stats.spent+=p.price;S.mySquad.push({...p});
+  S.transfers.unshift({type:'buy',player:p,club:CLUBS[p.club]?.name||'Libre',amount:p.price,date:new Date().toLocaleDateString('fr-FR')});
+  renderTP();updateSB();updateTB();notify(`✅ ${p.n} acheté (${p.price}M€)`,'success');
+}
+function sellP(id){
+  const idx=S.mySquad.findIndex(p=>p.id===id);if(idx<0)return;
+  const p=S.mySquad[idx];const sv=Math.round(p.price*.75);
+  S.mySquad.splice(idx,1);S.myXI=S.myXI.filter(x=>x.pid!==id);
+  S.myBudget+=sv;S.stats.earned+=sv;
+  S.transfers.unshift({type:'sell',player:p,club:S.myClub.name,amount:sv,date:new Date().toLocaleDateString('fr-FR')});
+  renderTP();renderField();renderLpList();updateSB();updateTB();notify(`💸 ${p.n} vendu (+${sv}M€)`,'info');
+}
+function renderTH(){
+  const w=document.getElementById('thist');
+  if(!S.transfers.length){w.innerHTML='<div class="empty">Aucun transfert</div>';return;}
+  w.innerHTML=S.transfers.map(t=>`
+    <div class="thi">
+      <span class="tht ${t.type}">${t.type==='buy'?'🟢 Achat':'🔴 Vente'}</span>
+      <div><div style="font-size:.82rem;font-weight:600">${t.player.nat} ${t.player.n}</div><div style="font-size:.65rem;color:var(--muted)">${t.club}</div></div>
+      <span style="font-family:var(--fs);font-size:.85rem;font-weight:800;color:${t.type==='buy'?'var(--red)':'var(--accent)'}">
+        ${t.type==='buy'?'-':'+'}${t.amount}M€
+      </span>
+      <span style="font-size:.68rem;color:var(--muted)">${t.date}</span>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  MATCH
+// ══════════════════════════════════════════
+function renderOLTabs(){
+  const t=document.getElementById('oltabs');
+  t.innerHTML=Object.values(LEAGUES).map((l,i)=>`<button class="oltb ${i===0?'active':''}" onclick="setOL('${l.id}',this)">${l.country}</button>`).join('');
+}
+function setOL(id,btn){S.oppLg=id;document.querySelectorAll('.oltb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderOList();}
+function renderOList(){
+  const list=document.getElementById('olist');if(!list)return;
+  const clubs=Object.values(CLUBS).filter(c=>c.league===S.oppLg&&c.id!==S.myClub?.id);
+  list.innerHTML=clubs.map(c=>`
+    <div class="oi ${selOpp?.id===c.id?'sel':''}" onclick="selO('${c.id}')">
+      <div class="olw"><img class="ologo" src="${c.logo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="ofb" style="display:none">⚽</div></div>
+      <div class="oinfo"><div class="on">${c.name}</div><div class="ol2">${c.budget}M€ · OVR ${clubOvr(c.id)}</div></div>
+    </div>`).join('');
+}
+function selO(id){selOpp=CLUBS[id];renderOList();updateArena();document.getElementById('simb').disabled=false;}
+function updateArena(){
+  if(!S.myClub)return;
+  const myOvr=xiOvr()||squadOvr();
+  setAT('my',S.myClub,myOvr);
+  if(selOpp)setAT('opp',selOpp,clubOvr(selOpp.id));
+}
+function setAT(side,club,ovr){
+  const logo=document.getElementById('a'+side+'logo');
+  const fb=document.getElementById('a'+side+'fb');
+  if(logo&&fb){logo.src=club.logo;logo.style.display='block';fb.style.display='none';logo.onerror=()=>{logo.style.display='none';fb.style.display='flex';};}
+  const n=document.getElementById('a'+side+'n');const o=document.getElementById('a'+side+'o');
+  if(n)n.textContent=club.name;if(o)o.textContent='OVR '+ovr;
+}
+function simMatch(){
+  if(!selOpp)return;
+  const btn=document.getElementById('simb');btn.disabled=true;btn.textContent='⏳...';
+  document.getElementById('astatus').textContent='En cours...';
+  document.getElementById('ascore').textContent='0 : 0';
+  document.getElementById('mlog').innerHTML='';
+  const xiPl=S.myXI.map(x=>S.mySquad.find(p=>p.id===x.pid)).filter(Boolean);
+  const myOvr=xiPl.length?xiPl.reduce((s,p)=>s+p.o,0)/xiPl.length:squadOvr();
+  const oppOvr=Math.min(65+(selOpp.budget/10),92);
+  const diff=myOvr-oppOvr;
+  const r=()=>Math.random()*20-10;
+  const myG=Math.max(0,Math.round(Math.random()*3+(diff+r())/15));
+  const oppG=Math.max(0,Math.round(Math.random()*3-(diff+r())/15));
+  document.getElementById('ascore').textContent=myG+' : '+oppG;
+  const events=genEvents(myG,oppG,xiPl);
+  const log=document.getElementById('mlog');
+  let delay=0;
+  events.forEach(e=>{
+    setTimeout(()=>{
+      const d=document.createElement('div');d.className='le';
+      d.innerHTML=`<span class="lm">${e.m}'</span><span class="lt2 ${e.t}">${e.txt}</span>`;
+      log.appendChild(d);log.scrollTop=log.scrollHeight;
+    },delay);
+    delay+=220;
+  });
+  setTimeout(()=>{
+    let res,type;
+    if(myG>oppG){res='Victoire';type='win';S.stats.w++;}
+    else if(myG===oppG){res='Nul';type='draw';S.stats.d++;}
+    else{res='Défaite';type='loss';S.stats.l++;}
+    S.stats.g+=myG;S.stats.c+=oppG;
+    S.myXI.forEach(x=>{const p=S.mySquad.find(pl=>pl.id===x.pid);if(p)p.apps++;});
+    S.results.unshift({my:S.myClub,opp:selOpp,myG,oppG,res,type,date:new Date().toLocaleDateString('fr-FR')});
+    S.table=updateRow(S.table,S.myClub.id,myG,oppG,selOpp.id);
+    S.table=simRound(S.table);
+    document.getElementById('astatus').textContent=res;
+    btn.disabled=false;btn.textContent='▶ Rejouer';
+    updateTB();updateSB();renderDash();
+    const em=type==='win'?'🏆':type==='draw'?'🤝':'😔';
+    notify(`${em} ${res} ${myG}-${oppG} !`,type==='win'?'success':type==='draw'?'gold':'error');
+  },delay+400);
+}
+function genEvents(myG,oppG,pl){
+  const ev=[];
+  const att=pl.filter(p=>p.p!=='GK');
+  const oNm=['García','Müller','Silva','Jones','Rossi','Dupont','Santos','Diallo'];
+  ev.push({m:1,txt:'⚽ Coup d\'envoi !',t:'info'});
+  if(Math.random()>.5)ev.push({m:Math.floor(Math.random()*20+5),txt:'👟 Bonne pression au milieu',t:''});
+  const myMs=randMs(myG,[8,90]);
+  const opMs=randMs(oppG,[5,88]);
+  myMs.forEach(m=>{const sc=att.length?att[Math.floor(Math.random()*att.length)]:null;ev.push({m,txt:`⚽ BUT ! ${sc?sc.n:'Joueur'} marque pour ${S.myClub.name} !`,t:'goal'});if(sc)sc.goals++;});
+  opMs.forEach(m=>{ev.push({m,txt:`😬 BUT encaissé — ${oNm[Math.floor(Math.random()*oNm.length)]} pour ${selOpp.name}`,t:'card'});});
+  ev.push({m:45,txt:'🔔 Mi-temps !',t:'info'});
+  if(Math.random()>.5&&pl.length){const p=pl[Math.floor(Math.random()*pl.length)];ev.push({m:Math.floor(Math.random()*40+50),txt:`⚠️ Carton jaune — ${p.n}`,t:'card'});}
+  if(Math.random()>.6&&pl.length>1){const out=pl[Math.floor(Math.random()*pl.length)];ev.push({m:Math.floor(Math.random()*25+60),txt:`🔄 Changement — ${out.n} sort`,t:'sub'});}
+  ev.push({m:90,txt:'📯 Coup de sifflet final !',t:'info'});
+  return ev.sort((a,b)=>a.m-b.m);
+}
+function randMs(n,[mn,mx]){return Array.from({length:n},()=>Math.floor(Math.random()*(mx-mn)+mn)).sort((a,b)=>a-b);}
+
+// ══════════════════════════════════════════
+//  LEAGUE
+// ══════════════════════════════════════════
+function initTable(lgId){return Object.values(CLUBS).filter(c=>c.league===lgId).map(c=>({club:c,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})).sort(()=>Math.random()-.5);}
+function simRound(table){
+  table.forEach(row=>{
+    if(Math.random()>.3){
+      const g1=Math.floor(Math.random()*4),g2=Math.floor(Math.random()*3);
+      row.played++;row.gf+=g1;row.ga+=g2;
+      if(g1>g2){row.w++;row.pts+=3;}else if(g1===g2){row.d++;row.pts+=1;}else row.l++;
+    }
+  });
+  return sortT(table);
+}
+function sortT(t){return t.sort((a,b)=>{if(b.pts!==a.pts)return b.pts-a.pts;const ga=a.gf-a.ga,gb=b.gf-b.ga;if(gb!==ga)return gb-ga;return b.gf-a.gf;});}
+function updateRow(table,myId,myG,oppG,oppId){
+  const mr=table.find(r=>r.club.id===myId);const or=table.find(r=>r.club.id===oppId);
+  if(mr){mr.played++;mr.gf+=myG;mr.ga+=oppG;if(myG>oppG){mr.w++;mr.pts+=3;}else if(myG===oppG){mr.d++;mr.pts+=1;}else mr.l++;}
+  if(or){or.played++;or.gf+=oppG;or.ga+=myG;if(oppG>myG){or.w++;or.pts+=3;}else if(oppG===myG){or.d++;or.pts+=1;}else or.l++;}
+  return sortT(table);
+}
+function renderLGTabs(){
+  const t=document.getElementById('lgtabs');
+  t.innerHTML=Object.values(LEAGUES).map((l,i)=>`<button class="lgb ${i===0?'active':''}" onclick="setLGP('${l.id}',this)">${l.country} ${l.name}</button>`).join('');
+}
+function setLGP(id,btn){document.querySelectorAll('.lgb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderLGTable(id);}
+function renderLGTable(lgId){
+  const lid=lgId||(S.myClub?S.myClub.league:'PL');
+  const tbody=document.getElementById('lgtbody');
+  let table=S.table.filter(r=>r.club.league===lid);
+  if(!table.length){table=initTable(lid);for(let i=0;i<8;i++)table=simRound(table);}
+  table=sortT(table);
+  tbody.innerHTML=table.map((row,i)=>{
+    const pos=i+1;const isMe=row.club.id===S.myClub?.id;
+    const gd=row.gf-row.ga;
+    const pc=pos===1?'r1':pos===2?'r2':pos===3?'r3':pos<=4?'rcl':pos>=table.length-2?'rrel':'';
+    return`<tr class="${isMe?'myc':''}">
+      <td><div class="lgrk ${pc}">${pos}</div></td>
+      <td><div class="lgclub">
+        <div class="lglw"><img class="lglogo" src="${row.club.logo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="lgfb" style="display:none">⚽</div></div>
+        <span style="font-weight:${isMe?800:500};color:${isMe?'var(--accent)':'inherit'}">${row.club.name}${isMe?' ⭐':''}</span>
+      </div></td>
+      <td>${row.played}</td>
+      <td style="color:var(--accent)">${row.w}</td>
+      <td style="color:var(--gold)">${row.d}</td>
+      <td style="color:var(--red)">${row.l}</td>
+      <td>${row.gf}</td><td>${row.ga}</td>
+      <td style="color:${gd>=0?'var(--accent)':'var(--red)'}">${gd>0?'+':''}${gd}</td>
+      <td><strong style="font-family:var(--fs)">${row.pts}</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════════
+function renderResults(){
+  document.getElementById('rsw').textContent=S.stats.w;
+  document.getElementById('rsd').textContent=S.stats.d;
+  document.getElementById('rsl').textContent=S.stats.l;
+  document.getElementById('rsg').textContent=S.stats.g;
+  document.getElementById('rsc2').textContent=S.stats.c;
+  const tot=S.stats.w+S.stats.d+S.stats.l;
+  document.getElementById('rsrat').textContent=tot?Math.round(S.stats.w/tot*100)+'%':'—';
+  const sc=[...S.mySquad].filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals).slice(0,8);
+  document.getElementById('topsc').innerHTML=sc.length?sc.map((p,i)=>`
+    <div class="tscard">
+      <span class="tsrk">${i+1}</span>
+      <div class="tspw">${p.photo?`<img class="tsphoto" src="${p.photo}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>`:''}<div class="tsfb" ${p.photo?'style="display:none"':''}>${eIco(p.p)}</div></div>
+      <div class="tsin"><div class="tsname">${p.n}</div><div class="tsdet"><span class="pb ${p.p}">${p.p}</span> ${p.nat}</div></div>
+      <span class="tsgoals">${p.goals} ⚽</span>
+    </div>`).join(''):'<div class="empty">Aucun buteur</div>';
+  const hist=document.getElementById('mhist');
+  if(!S.results.length){hist.innerHTML='<div class="empty">Aucun match joué</div>';return;}
+  hist.innerHTML=S.results.map(r=>`
+    <div class="mhi">
+      <div class="mht">
+        <img class="mhtl" src="${r.my.logo}" onerror="this.style.display='none'"/>
+        <strong>${r.my.name}</strong>
+        <span style="color:var(--muted);font-size:.72rem">vs</span>
+        <img class="mhtl" src="${r.opp.logo}" onerror="this.style.display='none'"/>
+        <strong>${r.opp.name}</strong>
+      </div>
+      <span class="mhsc">${r.myG} - ${r.oppG}</span>
+      <span class="mhres ${r.type}">${r.res}</span>
+      <span class="mhdate">${r.date}</span>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════
+function openMod(id){
+  const player=S.mySquad.find(p=>p.id===id)||PLAYERS.find(p=>p.id===id);
+  if(!player)return;
+  const inSq=!!S.mySquad.find(p=>p.id===id);
+  const inXI=!!S.myXI.find(x=>x.pid===id);
+  const oh=ovrH(player.o);
+  const photo=document.getElementById('mphoto'),fb=document.getElementById('mphfb');
+  if(player.photo){photo.src=player.photo;photo.style.display='block';fb.style.display='none';photo.onerror=()=>{photo.style.display='none';fb.style.display='flex';};}
+  else{photo.style.display='none';fb.style.display='flex';fb.textContent=eIco(player.p);}
+  document.getElementById('mpname').textContent=`${player.nat} ${player.n}`;
+  document.getElementById('mpdet').textContent=`${player.p} · ${player.age} ans · ${CLUBS[player.club]?.name||'Libre'}`;
+  document.getElementById('mpovr').textContent=player.o;
+  document.getElementById('mpovr').style.color=oh;
+  document.getElementById('msg').textContent=player.goals;
+  document.getElementById('mas').textContent=player.assists;
+  document.getElementById('map').textContent=player.apps;
+  document.getElementById('mpr').textContent=player.price+'M€';
+  const act=document.getElementById('mact');
+  if(inSq){
+    const sv=Math.round(player.price*.75);
+    act.innerHTML=`
+      <button class="btn ${inXI?'btn-o':'btn-a'} btn-sm" onclick="addToXI(${player.id});closeMod()">${inXI?'↩ Retirer du XI':'▶ Mettre dans le XI'}</button>
+      <button class="btn btn-r btn-sm" onclick="sellP(${player.id});closeMod()">💸 Vendre (+${sv}M€)</button>`;
+  }else{
+    const can=S.myBudget>=player.price;
+    act.innerHTML=`<button class="btn btn-a btn-sm" ${!can?'disabled':''} onclick="buyP(${player.id});closeMod()">🛒 Acheter (${player.price}M€)</button>`;
+  }
+  document.getElementById('pmodal').classList.add('show');
+}
+function closeMod(){document.getElementById('pmodal').classList.remove('show');}
+
+// ══════════════════════════════════════════
+//  NOTIFS
+// ══════════════════════════════════════════
+function notify(msg,type='info'){
+  const c=document.getElementById('nc');
+  const d=document.createElement('div');d.className=`notif ${type}`;
+  const icons={success:'✅',error:'❌',info:'ℹ️',gold:'⭐'};
+  d.innerHTML=`<span class="ni2">${icons[type]||''}</span>${msg}`;
+  c.appendChild(d);
+  setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),300);},3000);
+}
+</script>
+</body>
+</html>
